@@ -333,7 +333,7 @@ seen[farmerCode][cowCode]
 using namespace std;
 
 string grid[10];
-bool seen[400][400]; // 放在全局，初始为 false
+bool seen[405][405]; // 放在全局，初始为 false
 
 int dx[4] = {-1, 0, 1, 0};
 int dy[4] = {0, 1, 0, -1};
@@ -573,13 +573,15 @@ int main() {
 
     int N;
     ll M;
+    long long answer=0;
     cin >> N >> M;
     string direction;
     cin >> direction;
     vector<ll> capacity(N);
-    for (ll &value : capacity) cin >> value;
-
-    ll answer = accumulate(capacity.begin(), capacity.end(), 0LL);
+    for (ll &value : capacity){
+      cin >> value;
+      answer+=value;
+    }
 
     for (int i = 0; i < N; i++) {
         int next = (i + 1) % N;

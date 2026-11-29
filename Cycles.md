@@ -244,8 +244,56 @@ $$
 
 先剥离环外节点，再逐环计算最小值。
 
-```cpp
-//解法一：入度剥离
+```c++
+//解法1.DFS三色标记法
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N = 100005;
+int a[N], state[N], value[N];
+long long ans = 0;
+
+void dfs(int u) {
+    state[u] = 1;
+    int v = a[u];
+  
+    if (state[v] == 0) {
+        dfs(v);
+    } else if (state[v] == 1) {
+        // 从灰点 v 出发，沿着环走一圈。
+        int x = v;
+        int minValue = value[v];
+        do {
+            minValue = min(minValue, value[x]);
+            x = a[x];
+        } while (x != v);
+        ans -= minValue;
+    }
+    state[u] = 2;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+    for (int i = 1; i <= n; i++) {
+        cin >> a[i] >> value[i];
+        ans += value[i];
+    }
+    for (int i = 1; i <= n; i++) {
+        if (state[i] == 0) {
+            dfs(i);
+        }
+    }
+    cout << ans << '\n';
+    return 0;
+}
+```
+
+```c++
+//解法2：入度剥离
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -292,7 +340,7 @@ int main() {
 下面把“当前路径走回自身”与“进入以前走过的路径”区分开；它也能用于一般函数图找环。适合只给 `to[u]`、希望区分“本次路径”与“以前走过”的情况。
 
 ```cpp
-//解法2:用路径时间戳枚举各个环
+//解法3:用路径时间戳枚举各个环
 vector<int> run(n + 1, 0), position(n + 1, -1);
 int runId = 0;
 for (int start = 1; start <= n; start++) {

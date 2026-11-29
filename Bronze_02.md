@@ -13,7 +13,7 @@
 | 1 | 0 | 5 | 2 | 4 | 目标更大，令 `l = 3` |
 | 2 | 3 | 5 | 4 | 8 | 找到，返回下标 4 |
 
-每次排除约一半候选，查找复杂度为 O(log N)。若输入无序，先排序需要 O(N\log N)，不能把这部分成本忽略。
+每次排除约一半候选，查找复杂度为 O(log N)。若输入无序，先排序需要 O(Nlog N)，不能把这部分成本忽略。
 
 ### 2. 查找某个目标值
 
@@ -68,8 +68,8 @@ int main() {
 
 | 函数 | 返回的位置 | 找不到时 |
 |---|---|---|
-| `lower_bound(begin, end, x)` | 第一个大于等于 `x` 的元素 | 返回 `end` |
-| `upper_bound(begin, end, x)` | 第一个严格大于 `x` 的元素 | 返回 `end` |
+| `lower_bound(begin, end, x)` | 第一个大于等于 `x` 的元素位置 | 返回 `end` |
+| `upper_bound(begin, end, x)` | 第一个严格大于 `x` 的元素位置 | 返回 `end` |
 
 例如：
 
@@ -140,14 +140,6 @@ cout << l << '\n';
 
 这个模板维护的是闭区间 `[l, r]`。使用前要确认至少存在一个可行值；不能在没有可行答案时直接把最终的 `l` 当成答案。
 
-判断是否能二分时，先回答三个问题：
-
-1. `check(x)` 判断的是什么？
-2. 为什么 `x` 可行之后，更大的值一定可行？
-3. 初始范围为什么包含答案？
-
-若一次判断需要 T 时间，候选值数量为 V，二分部分复杂度为 O(Tlog V)。
-
 ### 2. 铜组真题：Where Am I?
 
 **USACO 2019 December Bronze，Problem 2**  
@@ -169,13 +161,13 @@ cout << l << '\n';
 #include <string>
 using namespace std;
 
-bool check(int k, const string& s) {
+bool check(int k, string s) {
     set<string> seen;
-    int n = (int)s.size();
+    int n = s.size();
 
     for (int i = 0; i + k <= n; i++) {
         string sub = s.substr(i, k);
-        if (!seen.insert(sub).second) return false;
+        if (!seen.insert(sub).second) return false;//seen.count(sub) > 0
         // sub 原来不存在，现在已经加入 seen
     }
     return true;
@@ -201,8 +193,6 @@ int main() {
 ```
 
 `seen.insert(sub).second` 表示是否成功加入一个新字符串；若为 `false`，说明此前已经出现过。
-
-本题 N<=100，从小到大枚举 `k` 也能通过，不必为了使用二分而强行优化。这里用它练习“可行性判断 + 单调性证明”。上述实现包含子串构造和字符串比较，最坏上界可估为 $O(N^2\log^2N)$，不能把一次 `check` 简单看成 $O(N)$。
 
 ## 四、双指针：利用不回退的移动减少重复工作
 
