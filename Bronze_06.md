@@ -516,12 +516,13 @@ vector<int> reachableBFS(int start, const vector<vector<int>>& adj) {
 
 ## 图论真题：The Great Revegetation——相邻约束与四种颜色
 
-- **2019 February Bronze P2**。
-- [官方题目](https://usaco.org/index.php?page=viewproblem2&cpid=916)
+- **[2019 February Bronze P2](https://usaco.org/index.php?page=viewproblem2&cpid=916)**
 
 ### 题意
 
 每片草地选择一种编号为 `1..4` 的草。每条限制要求两片草地颜色不同。输出按草地编号排列后字典序最小的合法颜色串。
+
+![demo](images/15.png)
 
 ### 思路：按编号选最小可用颜色
 

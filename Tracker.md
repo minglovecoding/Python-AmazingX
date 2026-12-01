@@ -2,11 +2,11 @@
 
 ## 🥉Bronze
 
-| 新题 |                          提示后完成                          | 独立完成 |
-| :--: | :----------------------------------------------------------: | :------: |
-|      | 19 Feb:[The Great Revegetation](https://usaco.org/index.php?page=viewproblem2&cpid=916&lang=zh) |          |
-|      |                                                              |          |
-|      |                                                              |          |
+| 新题 | 提示后完成 |                           独立完成                           |
+| :--: | :--------: | :----------------------------------------------------------: |
+|      |            | 19 Feb:[The Great Revegetation](https://usaco.org/index.php?page=viewproblem2&cpid=916&lang=zh) |
+|      |            |                                                              |
+|      |            |                                                              |
 
 ## 🥈Silver
 
