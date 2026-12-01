@@ -514,11 +514,10 @@ vector<int> reachableBFS(int start, const vector<vector<int>>& adj) {
 
 ***
 
-## 真题：The Great Revegetation——相邻约束与四种颜色
+## 图论真题：The Great Revegetation——相邻约束与四种颜色
 
 - **2019 February Bronze P2**。
 - [官方题目](https://usaco.org/index.php?page=viewproblem2&cpid=916)
-- 数据：`N≤100，M≤150`；每个节点的度数不超过 `3`。
 
 ### 题意
 
@@ -526,82 +525,47 @@ vector<int> reachableBFS(int start, const vector<vector<int>>& adj) {
 
 ### 思路：按编号选最小可用颜色
 
-依次处理 `u=1..N`，将已染色邻居用过的颜色标记为不可用，再选择最小的可用颜色。
-
 ```cpp
-bool used[5] = {};
-for (int v : adj[u]) {
-    if (color[v] != 0) used[color[v]] = true;
-}
-for (int c = 1; c <= 4; c++) {
-    if (!used[c]) {
-        color[u] = c;
-        break;
-    }
-}
-```
-
-### 为什么不会把后面逼进死路
-
-每个节点最多有 `3` 个邻居，因此在为它染色时，最多禁用 `3` 种颜色。总有至少一种颜色可以选。
-
-这不仅保证当前能选，还保证无论之前怎么合法选择，后面的节点都能继续完成。
-
-### 为什么字典序最小
-
-固定此前的选择，当前选最小合法颜色，而且后面一定能完成。任何在当前位选择更大颜色的方案，字典序都更大。
-
-### 手算示例（自编）
-
-限制边为 `(1,2)、(1,3)、(2,3)、(3,4)`。
-
-| 当前草地 | 已染色邻居禁用的颜色 | 选择 |
-| -------- | -------------------- | ---- |
-| 1        | 无                   | 1    |
-| 2        | 1                    | 2    |
-| 3        | 1、2                 | 3    |
-| 4        | 3                    | 1    |
-
-结果为 `1231`。
-
-### 参考代码
-
-```cpp
+//1.用邻接表建图
+//2.从1到N依次对草地赋值
+//3.选择草地类型时先遍历邻接表草地类型，再选择最小未使用类型
 #include <bits/stdc++.h>
 using namespace std;
 
 int main() {
-    int n, m;
-    cin >> n >> m;
-    vector<vector<int>> adj(n + 1);
-    for (int i = 0; i < m; i++) {
-        int u, v;
-        cin >> u >> v;
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    freopen("revegetate.in","r",stdin);
+    freopen("revegetate.out","w",stdout);
+
+    int n,m;
+    cin>>n>>m;
+    vector<vector<int>>adj(n+1);
+    vector<int>color(n+1,0);
+
+    for(int i=1;i<=m;i++){
+        int u,v;
+        cin>>u>>v;
         adj[u].push_back(v);
         adj[v].push_back(u);
     }
-
-    vector<int> color(n + 1, 0);
-    for (int u = 1; u <= n; u++) {
-        bool used[5] = {};
-        for (int v : adj[u]) used[color[v]] = true;
-        for (int c = 1; c <= 4; c++) {
-            if (!used[c]) {
-                color[u] = c;
+    for(int i=1;i<=n;i++){
+        bool flag[5]={};
+        for(int v:adj[i]) flag[color[v]]=true;
+        for(int j=1;j<=4;j++){
+            if(!flag[j]){
+                color[i]=j;
                 break;
-            }
+            } 
         }
     }
-    for (int u = 1; u <= n; u++) cout << color[u];
-    cout << '\n';
+    for(int i=1;i<=n;i++) cout<<color[i];
+    cout<<"\n";
+    return 0;
 }
+//复杂度：时间 `O(N+M)`，空间 `O(N+M)`。
 ```
-
-`used[0]` 可以被标记，但不参与颜色选择，效果等价于忽略尚未染色的邻居。
-
-复杂度：时间 `O(N+M)`，空间 `O(N+M)`。
-
-**课堂追问：**若只有三种颜色，原来的“后面一定能完成”证明还成立吗？不成立，度数不超过三仍可能出现需要四种颜色的图，例如四节点完全图。
 
 ## 真题：Milk Factory——把所有点到终点改成反向搜索
 
