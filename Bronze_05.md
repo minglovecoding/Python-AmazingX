@@ -607,7 +607,9 @@ for (int x = x1; x < x2; x++) {
 
 ### 2.7  坐标几何
 
-### 2025 Feb Bronze-Reflection
+### 2020 December Silver
+
+### Problem 2. Rectangular Pasture
 
 ![](../Python-AmazingX/images/11.png)
 

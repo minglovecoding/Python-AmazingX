@@ -1,4 +1,4 @@
-## 排序与离散化：从数据顺序到坐标压缩
+## 📚排序与离散化：从数据顺序到坐标压缩
 
 ## 本章学习路线
 
@@ -7,15 +7,11 @@
 | `sort` | 对一个区间排序 | O(Nlog N) 次比较 |
 | `unique` | 合并连续重复段，返回新的逻辑终点 | O(N) |
 | `vector::erase` | 删除指定位置或区间 | 与移动和销毁的元素数量有关 |
-| `lower_bound` | 找第一个不小于目标的位置 | 有序 `vector` 上 O(\log N) |
-| `upper_bound` | 找第一个严格大于目标的位置 | 有序 `vector` 上 O(\log N) |
-| 坐标离散化 | 把大数值映射为连续排名 | 通常 O(N\log N) |
+| `lower_bound` | 找第一个不小于目标的位置 | 有序 `vector` 上 O(log N) |
+| `upper_bound` | 找第一个严格大于目标的位置 | 有序 `vector` 上 O(log N) |
+| 坐标离散化 | 把大数值映射为连续排名 | 通常 O(Nlog N) |
 
-排序不是解题目标，而是让后续计算更容易进行的一步预处理。
-
-## 排序基础
-
-### 1. 普通数组
+### 1. 普通数组排序
 
 ```cpp
 int a[6] = {5, 2, 8, 2, 1, 9};
@@ -77,7 +73,7 @@ sort(points.begin(), points.end());
 
 `pair` 的默认排序不会理解题意；如果要求第二项降序，就需要自定义规则。
 
-## 三、自定义排序与多关键字
+## 自定义排序与多关键字
 
 ### 1. 比较函数的含义
 
@@ -101,17 +97,6 @@ return a.score >= b.score; // 错误的比较规则
 ```
 
 相同元素之间会出现 `cmp(a,a)==true`，不满足 `sort` 要求的严格弱序。
-
-至少应保证：
-
-1. `cmp(a,a)` 为 false。
-2. `cmp(a,b)` 为 true 时，`cmp(b,a)` 为 false。
-3. 排序关系具有传递性，不能出现 a 在 b 前、b 在 c 前、c 又在 a 前。
-4. “视为相等”的关系也要一致，不能前后矛盾。
-
-初学时最稳妥的写法：按关键字依次比较，最后用 `<` 或 `>`，不使用 `<=` 或 `>=`。
-
-不要直接用 `a.x-b.x` 当布尔返回值；也不要依赖可能溢出的差值来判断大小。
 
 ### 3. 完整示例：保留原始顺序信息
 
@@ -206,7 +191,7 @@ int count = int(upper_bound(a.begin(), a.end(), r)
 
 本课默认升序排序后再使用默认版本。若按降序或其他规则排序，查找规则必须匹配。
 
-`set`、`map` 应优先使用成员函数 `s.lower_bound(x)`、`mp.lower_bound(x)`。对这些容器使用通用 `std::lower_bound`，比较次数虽然是对数级，但迭代器移动可能达到线性级。
+`set`、`map` 应优先使用成员函数 `s.lower_bound(x)`、`mp.lower_bound(x)`。
 
 ## 去重：unique 与 erase
 
@@ -236,14 +221,6 @@ sort(a.begin(), a.end());
 a.erase(unique(a.begin(), a.end()), a.end());
 ```
 
-### 3. 为什么通常先排序
-
-`{2,5,2}` 中两个 2 不连续，直接 `unique` 不会把它们全部合并。
-
-若要对所有相同值去重，先排序，让相同值相邻。
-
-**去重的是哪些数据，要由题意决定。** 坐标映射表可以去重；多头牛站在相同坐标时，不能因此把它们当作一头牛。
-
 ## 离散化是什么
 
 离散化，也叫坐标压缩，英文常用 **Coordinate Compression**。
@@ -254,16 +231,9 @@ a.erase(unique(a.begin(), a.end()), a.end());
 
 ```text
 原数组：1000000000  -5  100  -5  700000000
+排序去重后：-5 100 700000000 1000000000
+压缩后：    1  2   3         4 
 ```
-
-排序去重后：
-
-| 原值 | 压缩后编号，从 1 开始 |
-| --- | --- |
-| -5 | 1 |
-| 100 | 2 |
-| 700000000 | 3 |
-| 1000000000 | 4 |
 
 原数组变成：
 
@@ -273,7 +243,7 @@ a.erase(unique(a.begin(), a.end()), a.end());
 
 相同值映射为相同编号；不同值保持原来的大小顺序。
 
-### 1. 离散化保留什么
+### 离散化保留什么
 
 对于被映射的数值 a、b：
 
@@ -286,22 +256,6 @@ a=b\iff rank(a)=rank(b)
 $$
 
 因此相对大小、相等关系、已收集点的区间包含关系得以保留。
-
-### 2. 离散化不保留什么
-
-一般不保留：
-
-- 两个数的真实差值。
-- 真实长度、面积、斜率。
-- 原整数坐标之间有多少个空位置。
-- 正方形的宽高相等关系。
-
-例如原坐标 1、100、101，压缩后为 1、2、3：
-
-- 原来的间距是 99、1。
-- 压缩后的间距都是 1。
-
-**排名相邻，不代表原位置相邻。**
 
 ## 标准离散化四步
 
@@ -347,21 +301,23 @@ int main() {
     int n;
     cin >> n;
     vector<ll> a(n);
-    for (ll &x : a) cin >> x;
     vector<ll> values = a;
+    vector<int> rank(n);
+  
+    for (ll &x : a) cin >> x;  
     sort(values.begin(), values.end());
     values.erase(unique(values.begin(), values.end()), values.end());
-    vector<int> rank(n);
+    
     for (int i = 0; i < n; i++) {
         rank[i] = int(lower_bound(values.begin(), values.end(), a[i]) - values.begin()) + 1;
     }
+  
     for (int i = 0; i < n; i++) {
         cout << rank[i] << (i + 1 == n ? '\n' : ' ');
     }
 }
+//时间 O(Nlog N)，空间 O(N)。
 ```
-
-时间 O(Nlog N)，空间 O(N)。
 
 ### 如何还原原值
 
@@ -373,7 +329,7 @@ long long original = values[rank - 1];
 
 `rank` 是编号；`values[rank-1]` 才是对应的原始数值。
 
-## 什么时候能直接按排序位置编号
+## 按排序位置直接编号
 
 若题目保证所有坐标互不相同，可以排序后直接赋排名：
 
@@ -451,6 +407,7 @@ int main() {
     cin >> n >> q;
     vector<pair<ll, ll>> points(n);
     vector<ll> values;
+  
     for (auto &[x, weight] : points) {
         cin >> x >> weight;
         values.push_back(x);
@@ -459,6 +416,7 @@ int main() {
     values.erase(unique(values.begin(), values.end()), values.end());
     int m = int(values.size());
     vector<ll> prefix(m + 1, 0);
+  
     for (auto [x, weight] : points) {
         int rank = int(lower_bound(values.begin(), values.end(), x) - values.begin()) + 1;
         prefix[rank] += weight; // 同一位置的权值累加
@@ -502,7 +460,7 @@ cow.cy = lower_bound(ys.begin(), ys.end(), cow.y) - ys.begin() + 1;
 
 分别压缩 x、y 后，轴对齐矩形中包含哪些已知点不会改变。但矩形的实际宽高、面积、是否为正方形，一般会改变。
 
-## 真题一：Diamond Collector，铜组
+## 真题一：Diamond Collector
 
 [USACO 2016 US Open Bronze — Diamond Collector](https://usaco.org/index.php?page=viewproblem2&cpid=639)
 
@@ -523,6 +481,7 @@ cow.cy = lower_bound(ys.begin(), ys.end(), cow.y) - ys.begin() + 1;
 ### 3. 完整代码
 
 ```cpp
+//解法：排序+双指针
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -543,20 +502,6 @@ int main() {
     cout << answer << '\n';
 }
 ```
-
-### 4. 双指针优化
-
-```cpp
-int r = 0;
-for (int l = 0; l < n; l++) {
-    while (r < n && a[r] - a[l] <= k) r++;
-    answer = max(answer, r - l);
-}
-```
-
-当 l 增加时，合法 r 不会向左退，因此 r 可以保留上次的位置。排序后扫描变为 $O(N)$。
-
-本题要求真实尺寸之差，不能把尺寸压缩为排名后再计算差值。
 
 ## 真题二：Sleepy Cow Sorting，铜组
 
@@ -599,9 +544,8 @@ int main() {
     while (start > 0 && p[start - 1] < p[start]) start--;
     cout << start << '\n'; // 最长递增后缀之前有多少头牛
 }
+//时间 O(N)，空间 O(N)。
 ```
-
-时间 O(N)，空间 O(N)。
 
 ## 真题三：Mountain View，银组
 
@@ -669,7 +613,7 @@ int main() {
 }
 ```
 
-时间 $O(N\log N)$，空间 $O(N)$。题目保证没有完全相同的山峰，因此不会出现两个完全相同的投影区间。
+时间 O(Nlog N)，空间 O(N)。题目保证没有完全相同的山峰，因此不会出现两个完全相同的投影区间。
 
 ## 真题四：Convention II，银组
 
@@ -745,7 +689,7 @@ int main() {
 }
 ```
 
-时间 $O(N\log N)$，空间 $O(N)$。当前时间和等待时间使用 `long long`。
+时间 O(N\log N)，空间 O(N)。当前时间和等待时间使用 `long long`。
 
 ## 真题五：Rectangular Pasture，银组
 
@@ -753,7 +697,7 @@ int main() {
 
 ### 1. 离散化为什么适用
 
-坐标可到 $10^9$，但牛最多 2500 头，且所有 x 互异、所有 y 互异。
+坐标可到 10^9，但牛最多 2500 头，且所有 x 互异、所有 y 互异。
 
 题目统计能够由轴对齐矩形圈出的不同牛群子集，只关心左右上下的相对位置，不关心真实面积。
 
@@ -763,7 +707,7 @@ int main() {
 
 每个非空牛群有唯一的最下方牛、最上方牛。先固定它们，设 y 排名分别为 bottom、top。
 
-这两头牛的 x 排名为 $x_b,x_t$，记：
+这两头牛的 x 排名为 x_b,x_t，记：
 
 $$
 x_{\min}=\min(x_b,x_t),\qquad x_{\max}=\max(x_b,x_t)
@@ -815,11 +759,15 @@ R = count(xMax, bottom, n, top);
 using namespace std;
 
 using ll = long long;
-struct Cow { ll x, y; int cx, cy; };
+struct Cow {
+  ll x, y;
+  int cx, cy;
+};
 
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+  
     int n;
     cin >> n;
     vector<Cow> cows(n);
@@ -971,7 +919,7 @@ int main() {
 }
 ```
 
-时间 $O(N\log N)$，空间 $O(N)$。
+时间 O(Nlog N)，空间 O(N)。
 
 另一种做法是按身高降序处理，把原位置加入树状数组，此时已加入的都是更高的牛。两种做法都必须区分“身高顺序”和“原位置顺序”。
 
@@ -984,18 +932,3 @@ int main() {
 | 2023 December Silver | [Bovine Acrobatics](https://usaco.org/index.php?page=viewproblem2&cpid=1350) | 按重量排序，按批次考虑可衔接的牛群 | 贪心、队列或双指针、数量批量转移 |
 | 2024 December Silver | [Deforestation](https://usaco.org/index.php?page=viewproblem2&cpid=1447) | 树的位置排序，把原坐标区间转换为树的下标区间 | 区间贪心与高效维护 |
 | 2018 January Gold | [MooTube](https://usaco.org/index.php?page=viewproblem2&cpid=789) | 边与查询按阈值降序，改成只加边的处理过程 | 离线算法、并查集 |
-
-| 阶段 | 真题/练习 | 主要训练点 |
-| --- | --- | --- |
-| 基础 | 本课学生排序练习 | 多关键字、原始编号 |
-| 基础 | 本课离散化与稀疏区间和 | sort + unique + lower_bound + 前缀和 |
-| 铜组 | [Diamond Collector](https://usaco.org/index.php?page=viewproblem2&cpid=639) | 排序后区间枚举，再优化双指针 |
-| 铜组 | [Sleepy Cow Sorting](https://usaco.org/index.php?page=viewproblem2&cpid=892) | 操作受限的排序，观察递增后缀 |
-| 银组 | [Mountain View](https://usaco.org/index.php?page=viewproblem2&cpid=896) | 几何转区间、多关键字、扫描 |
-| 银组 | [Convention II](https://usaco.org/index.php?page=viewproblem2&cpid=859) | 到达顺序与服务顺序分离 |
-| 银组 | [Rectangular Pasture](https://usaco.org/index.php?page=viewproblem2&cpid=1063) | 二维离散化、前缀和、唯一计数 |
-| 近年银组拓展 | [Bovine Acrobatics](https://usaco.org/index.php?page=viewproblem2&cpid=1350) | 排序、贪心、批量处理 |
-| 近年银组拓展 | [Deforestation](https://usaco.org/index.php?page=viewproblem2&cpid=1447) | 位置排序、原坐标区间转下标区间 |
-| 金组 | [Balanced Photo](https://usaco.org/index.php?page=viewproblem2&cpid=693) | 离散化、树状数组、左右计数 |
-| 金组 | [MooTube](https://usaco.org/index.php?page=viewproblem2&cpid=789) | 离线排序、恢复查询顺序 |
-

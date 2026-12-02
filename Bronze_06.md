@@ -527,42 +527,44 @@ vector<int> reachableBFS(int start, const vector<vector<int>>& adj) {
 ### 思路：按编号选最小可用颜色
 
 ```cpp
-//1.用邻接表建图
-//2.从1到N依次对草地赋值
-//3.选择草地类型时先遍历邻接表草地类型，再选择最小未使用类型
 #include <bits/stdc++.h>
 using namespace std;
 
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    
-    freopen("revegetate.in","r",stdin);
-    freopen("revegetate.out","w",stdout);
+    freopen("revegetate.in", "r", stdin);
+    freopen("revegetate.out", "w", stdout);
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> adj(n + 1);
+    vector<int> color(n + 1, 0);
 
-    int n,m;
-    cin>>n>>m;
-    vector<vector<int>>adj(n+1);
-    vector<int>color(n+1,0);
-
-    for(int i=1;i<=m;i++){
-        int u,v;
-        cin>>u>>v;
+    //1. 建立无向图
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        cin >> u >> v;
         adj[u].push_back(v);
         adj[v].push_back(u);
     }
-    for(int i=1;i<=n;i++){
-        bool flag[5]={};
-        for(int v:adj[i]) flag[color[v]]=true;
-        for(int j=1;j<=4;j++){
-            if(!flag[j]){
-                color[i]=j;
+
+    //2. 标记扫描法 + 贪心
+    for (int u = 1; u <= n; u++) {
+        bool used[5] = {};
+        //标记邻接结点已使用的颜色
+        for (int v : adj[u]) {
+            used[color[v]] = true;
+        }
+        //选择最小的可用颜色
+        for (int c = 1; c <= 4; c++) {
+            if (!used[c]) {
+                color[u] = c;
                 break;
-            } 
+            }
         }
     }
-    for(int i=1;i<=n;i++) cout<<color[i];
-    cout<<"\n";
+
+    //3. 输出染色结果
+    for (int u = 1; u <= n; u++) cout << color[u];
+    cout << '\n';
     return 0;
 }
 //复杂度：时间 `O(N+M)`，空间 `O(N+M)`。
