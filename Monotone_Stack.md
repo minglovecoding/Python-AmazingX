@@ -150,8 +150,114 @@ int main() {
 //预处理 O(N)，每次询问 O(1)，额外空间 O(N)。
 ```
 
-| 真题                           | 组别 | 单调栈的用途                                   |
-| ------------------------------ | ---- | ---------------------------------------------- |
-| 2021 January：No Time to Paint | 银组 | 维护仍能继续使用的颜色，计算前缀、后缀涂色次数 |
-| 2022 January：Cow Frisbee      | 银组 | 找左右最近的更高奶牛，统计可以传飞盘的组合     |
-| 2021 December：HILO            | 金组 | 维护有效候选，更新不同猜测值下的答案           |
+### 2021 December Gold：[HILO](https://usaco.org/index.php?page=viewproblem2&cpid=1162&lang=zh)
+
+![](/Users/mingo/Desktop/Python-AmazingX/images/19.png)
+
+**核心**：
+
+1. HI 侧：保留 `x + 1` 在排列中出现之前的有效 HI。到了它的位置，它已经改成 LO，于是从这个位置之后，按之前保留下来的 HI 上界，重新判断哪些更大的数可以入栈。
+
+2. LO 侧：`x + 1` 成为目前最大的 LO。它出现之前的有效 LO 仍然有效，它出现之后的旧 LO 都会被它挡住。
+
+   举例：例如排列 **`1 6 3 5 4 2`**，栈从底到顶写：
+
+   | 栈   | \(x=2\)  | 发生的变化                            | \(x=3\)     |
+   | ---- | -------- | ------------------------------------- | ----------- |
+   | HI   | `[6, 3]` | 弹出 `3`，依次恢复 `5、4`             | `[6, 5, 4]` |
+   | LO   | `[1, 2]` | `2` 排在 `3` 后面，弹出 `2`，压入 `3` | `[1, 3]`    |
+
+```c++
+//1.有效 HI 递减，有效 LO 递增。 两个栈都按原排列中的位置从左到右存有效猜测。
+//2.HI 倒着预处理。 从 x=N 开始，让 v = N, N-1, ..., 1 依次变成 HI。`v` 比已有的 HI 都小，所以弹出所有位置在 v 后面的栈顶元素，记到 restore[v]，再压入 v。这样正扫时，删掉 HI v 就知道该加回谁。
+//3.LO 正着更新。 当 x 从 v - 1 变成 v，删掉 HI v，恢复 restore[v] 中的 HI。然后弹出所有位置在 v 后面的旧 LO，把 v 加入 LO 栈。
+//4.用 set 按原下标维护有效回答。 每次插入或删除，只更新前后邻居之间的 HI → LO 数量。
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+
+    vector<int> pos(n + 1);
+    for (int i = 1; i <= n; ++i) {
+        int value;
+        cin >> value;
+        pos[value] = i;
+    }
+
+    // restore[v] 记录正扫时，v 离开 HI 后需要恢复的 HI 位置。
+    vector<vector<int>> restore(n + 1);
+    vector<int> hi;
+
+    for (int v = n; v >= 1; --v) {
+        int p = pos[v];
+        while (!hi.empty() && hi.back() > p) {
+            restore[v].push_back(hi.back());
+            hi.pop_back();
+        }
+        hi.push_back(p);
+    }
+
+    // 倒扫结束后，hi 对应 x = 0，此时有效回答全是 HI。
+    set<int> active(hi.begin(), hi.end());
+    vector<char> isHi(n + 1, true);
+    vector<int> lo;
+    int total = 0;
+
+    // 位置 0 表示缺少邻居。
+    auto countPair = [&](int left, int right) {
+        return left != 0 && right != 0 && isHi[left] && !isHi[right];
+    };
+
+    auto add = [&](int p) {
+        auto it = active.lower_bound(p);
+        int left = (it == active.begin() ? 0 : *prev(it));
+        int right = (it == active.end() ? 0 : *it);
+
+        // left → right 被拆成 left → p 和 p → right。
+        total -= countPair(left, right);
+        total += countPair(left, p) + countPair(p, right);
+        active.insert(it, p);
+    };
+
+    auto remove = [&](int p) {
+        auto it = active.find(p);
+        auto nextIt = next(it);
+        int left = (it == active.begin() ? 0 : *prev(it));
+        int right = (nextIt == active.end() ? 0 : *nextIt);
+
+        // 删掉 p 后，left 和 right 成为邻居。
+        total -= countPair(left, p) + countPair(p, right);
+        total += countPair(left, right);
+        active.erase(it);
+    };
+
+    cout << total << '\n';  // x = 0
+
+    for (int v = 1; v <= n; ++v) {
+        int p = pos[v];
+
+        // 先按 HI 删除 v，再恢复被它挡住的 HI。
+        remove(p);
+        for (int restoredPos : restore[v]) {
+            add(restoredPos);
+        }
+
+        // v 成为最大的 LO，挡住它后面的旧 LO。
+        while (!lo.empty() && lo.back() > p) {
+            remove(lo.back());
+            lo.pop_back();
+        }
+
+        isHi[p] = false;
+        lo.push_back(p);
+        add(p);
+
+        cout << total << '\n';  // x = v
+    }
+}
+```
