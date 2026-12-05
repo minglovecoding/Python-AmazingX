@@ -23,7 +23,7 @@
 vector<vector<int>> adj(n + 1);
 
 // 无向边：两边都要存
-adj[u].push_back(v);
+adj[u].push_back(v);  //adj[0]={1,2} adj[1]={0,3,4}
 adj[v].push_back(u);
 
 // 有向边：只存 u → v
@@ -39,7 +39,7 @@ void dfs(int u) {
     vis[u] = true;
 
     for (int v : adj[u]) {
-        if (vis[v]) continue;
+        if (vis[v]) continue;  //判断此节点是否被访问过
         dfs(v);
     }
 }
@@ -254,7 +254,7 @@ int dy[4] = {0, 0, 1, -1};
 ### 参考代码：显式栈 DFS
 
 ```cpp
-// program: lake_counting
+// 非递归FLood fill
 #include <bits/stdc++.h>
 using namespace std;
 int main() {
@@ -264,6 +264,7 @@ int main() {
     cin >> n >> m;
     vector<string> grid(n);
     for (string &row : grid) cin >> row;
+  
     int answer = 0;
     for (int x = 0; x < n; x++) {
         for (int y = 0; y < m; y++) {
@@ -615,13 +616,13 @@ int main() {
 
 📌 USACO 2023 January，Bronze，Problem 2。
 
-- [洛谷 P9011](https://www.luogu.com.cn/problem/P9011)
 - [官方题面](https://usaco.org/index.php?page=viewproblem2&cpid=1276)
-- 教学定位：**近年铜组 DFS 主例题，放在全排列之后。**
 
 #### 问题概括
 
 每头牛要求自己占据的牛栏至少降低一定温度。每台空调覆盖一个区间，有自己的降温量和费用。求满足全部需求的最小费用。最多只有 `M = 10` 台空调。
+
+![air conditionII](./images/20.png)
 
 #### 为什么想到 DFS？
 
@@ -662,7 +663,7 @@ int need[101], cool[101];
 vector<Conditioner> conditioners;
 int answer = INT_MAX;
 void dfs(int index, int cost) {
-    if (cost >= answer) return; // 费用只会增加
+    if (cost >= answer) return; // 剪枝：费用只会增加
     if (index == M) {
         for (int pos = 1; pos <= 100; pos++) {
             if (cool[pos] < need[pos]) return;
@@ -821,28 +822,6 @@ int main() {
 ```
 
 **复杂度说明：**这不是每个格子只处理一次的 `O(N²)` 搜索。它枚举不同路线前缀，依赖 `K ≤ 3` 及剪枝控制规模。对固定 `K`，可用 `O(N^(K+1))` 作为保守时间上界；递归深度不超过 `2N - 1`，连同地图的总空间为 `O(N²)`。若取消小转弯次数的限制，应考虑带方向、转弯次数的路径计数 DP，不能继续枚举所有路线。
-
-```text
-输入：
-3
-3 1
-...
-...
-...
-3 2
-...
-...
-...
-3 3
-...
-...
-...
-
-输出：
-2
-4
-6
-```
 
 #### 💬 课堂提问
 
@@ -1050,15 +1029,6 @@ int main() {
 ```
 
 分支数约为 `10 × 11 × 10 × 11 = 12100` 个叶子，复制短数组也可以接受。
-
-```text
-输入：
-1 1 1 1 1 1 1 1 1 2
-5 5 5 5 5 5 5 5 5 5
-
-输出：
-5
-```
 
 ### 5. Wormholes：配对回溯与判环（挑战）
 

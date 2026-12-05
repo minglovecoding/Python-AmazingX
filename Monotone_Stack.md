@@ -119,7 +119,6 @@ vector<int> buildPrefix(const string& s) {
         while (!active.empty() && active.back() > color) {
             active.pop_back();
         }
-
         strokes[i + 1] = strokes[i];
         if (active.empty() || active.back() != color) {
             active.push_back(color);
@@ -152,7 +151,7 @@ int main() {
 
 ### 2021 December Gold：[HILO](https://usaco.org/index.php?page=viewproblem2&cpid=1162&lang=zh)
 
-![](/Users/mingo/Desktop/Python-AmazingX/images/19.png)
+![](./images/19.png)
 
 **核心**：
 

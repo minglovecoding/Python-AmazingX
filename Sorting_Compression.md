@@ -191,7 +191,7 @@ int count = int(upper_bound(a.begin(), a.end(), r)
 
 本课默认升序排序后再使用默认版本。若按降序或其他规则排序，查找规则必须匹配。
 
-`set`、`map` 应优先使用成员函数 `s.lower_bound(x)`、`mp.lower_bound(x)`。
+`set`、`map` 应优先使用**成员函数** `s.lower_bound(x)`、`mp.lower_bound(x)`。
 
 ## 去重：unique 与 erase
 
@@ -356,10 +356,12 @@ for (int i = 0; i < n; i++) cows[i].cx = i + 1;
 
 ```text
 4 3
+
 -5 2
 100 3
 100 4
 1000000000 5
+
 0 100
 -10 -6
 101 2000000000
