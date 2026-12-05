@@ -340,12 +340,12 @@ int main() {
 
     // 目标序列中的位置，就是新编号
     for (int i = 0; i < (int)b.size(); i++) {
-        rank[b[i]] = i + 1;
+        rank[b[i]] = i + 1;  //key-value
     }
 
     vector<int> transformed;
     for (int x : a) {
-        transformed.push_back(rank.at(x));//x在rand的位置
+        transformed.push_back(rank.at(x));//x在rank的位置
     }
 
     for (int x : transformed) {
