@@ -667,7 +667,7 @@ int main() {
     for (int i = 0; i < n; i++) {
         cin >> cows[i].arrival >> cows[i].duration;
         cows[i].id = i; // 原始编号越小，资历越高
-    }
+     
     sort(cows.begin(), cows.end(), [](const Cow &a, const Cow &b) {
         if (a.arrival != b.arrival) return a.arrival < b.arrival;
         return a.id < b.id;
