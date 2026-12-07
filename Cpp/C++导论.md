@@ -48,7 +48,7 @@ C++ 编程入门课
 
 ```c++
 #include <iostream>
-//using namespace std;
+using namespace std;
 int main()
 {
     cout << "Hello, world!" << endl;
