@@ -30,3 +30,6 @@ __pycache__/
 
 #测试python文件
 /1.py
+
+#输入数据
+*.txt
