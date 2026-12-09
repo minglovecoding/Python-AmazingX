@@ -1,78 +1,43 @@
-#include <iostream>
-#include <algorithm>
-#include <array>
-#include <utility>
-#include <vector>
+//1.记录G、H牛的下标，方便做二分查找
+//2.扫每个坐标i,用二分查找记录左边连续异牛L和右边异牛R
+//3.每个坐标贡献的photo是L*R+max(0,L-1)+max(0,R-1)
+//4.输出ans
+#include <bits/stdc++.h>
 using namespace std;
-
-using ll = long long;
-using Point = pair<ll, ll>;
-
-struct State {
-    Point key;
-    int count;
-};
-
-void enumerate(const vector<Point>& moves, int i, int end,
-               ll x, ll y, int count, vector<State>& states) {
-    if (i == end) {
-        states.push_back({{x, y}, count});
-        return;
-    }
-    enumerate(moves, i + 1, end, x, y, count, states);
-    enumerate(moves, i + 1, end,
-              x + moves[i].first, y + moves[i].second, count + 1, states);
-}
-
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-
+int main()
+{
     int n;
-    ll gx, gy;
-    cin >> n >> gx >> gy;
-    vector<Point> moves(n);
-    for (auto& [x, y] : moves) cin >> x >> y;
-
-    int mid = n / 2;
-    vector<State> left, right;
-    left.reserve(1 << mid);
-    right.reserve(1 << (n - mid));
-    enumerate(moves, 0, mid, 0, 0, 0, left);
-    enumerate(moves, mid, n, 0, 0, 0, right);
-    for (auto& [key, count] : right) {
-        key = {gx - key.first, gy - key.second};
+    long long ans=0;
+    cin>>n;
+    string str;
+    cin>>str;
+    //1
+    vector<int>G;
+    vector<int>H;
+    for(int i=0;i<str.length();i++){
+        if(str[i]=='G') G.push_back(i);
+        else H.push_back(i);
     }
-
-    auto byKey = [](const State& a, const State& b) {
-        return a.key < b.key;
-    };
-    sort(left.begin(), left.end(), byKey);
-    sort(right.begin(), right.end(), byKey);
-
-    vector<ll> ans(n + 1);
-    size_t i = 0, j = 0;
-    while (i < left.size() && j < right.size()) {
-        if (left[i].key < right[j].key) {
-            ++i;
-        } else if (right[j].key < left[i].key) {
-            ++j;
-        } else {
-            Point key = left[i].key;
-            array<int, 21> rightFreq{};  //int rightFreq[21] = {};
-            while (j < right.size() && right[j].key == key) {
-                ++rightFreq[right[j].count];
-                ++j;
-            }
-            // 每条左半记录代表一种方案，逐条累加等价于乘左半频次。
-            while (i < left.size() && left[i].key == key) {
-                for (int b = 0; b <= n - mid; ++b) {
-                    ans[left[i].count + b] += rightFreq[b];
-                }
-                ++i;
-            }
+    //2
+    int L,R=0;
+    for(int i=0;i<str.length();i++){
+        auto &a=(str[i]=='G')?G:H;
+        int L_index=lower_bound(a.begin(),a.end(),i)-a.begin()-1;
+        int R_index=upper_bound(a.begin(),a.end(),i)-a.begin();
+        //找的着和找不着上一个
+        if(L_index>=0&&R_index<a.size()){
+            L=i-a[L_index]-1;
+            R=a[R_index]-i-1;
+        }else{
+            if(L_index<0) L=i;
+            else L=i-a[L_index]-1;
+            if(R_index==a.size()) R=n-i-1;
+            else R=a[R_index]-i-1;
         }
+        //3
+        ans+=(1LL*L*R)+max(0,L-1)+max(0,R-1);
     }
-
-    for (int k = 1; k <= n; ++k) cout << ans[k] << '\n';
+    //4
+    cout<<ans<<endl;
+    return 0;
 }
