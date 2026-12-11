@@ -22,7 +22,7 @@ int main(){
     auto cmp=[](Cow &a,Cow &b){
         return a.x>b.x;
     };
-    */
+    */ 
 
     sort(cow,cow+4,[](Cow &a,Cow &b){return a.x>b.x;});
     for(int i=0;i<4;i++){
