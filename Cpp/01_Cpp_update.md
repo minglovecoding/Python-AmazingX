@@ -89,7 +89,7 @@ double a = 7 / 2;   // 3.0：先做整数除法，再转换
 double b = 7.0 / 2; // 3.5
 
 int sum = 7, n = 2;
-double avg = static_cast<double>(sum) / n; // 3.5
+double avg = (double)(sum) / n; // 3.5
 ```
 
 ### 2.4 防止乘法溢出
@@ -334,8 +334,8 @@ for (int i = 0; i < n; i++) {
 访问上下左右时，先检查边界：
 
 ```cpp
-int dx[] = {-1, 1, 0, 0};
-int dy[] = {0, 0, -1, 1};
+int dx[4] = {-1, 1, 0, 0};
+int dy[4] = {0, 0, -1, 1};
 
 // 假设 (x, y) 是当前格子的行、列
 for (int k = 0; k < 4; k++) {
@@ -430,7 +430,7 @@ string s = "abcdef";
 cout << s.substr(2, 3); // cde：从下标 2 开始取 3 个字符
 cout << s.substr(2);    // cdef：取到结尾
 
-size_t pos = s.find("cd");
+int pos = s.find("cd");
 if (pos != string::npos) {
     cout << pos; // 2
 }
@@ -525,7 +525,7 @@ void doubleValues(vector<int>& a) {
 ### 6.5 普通数组传给函数
 
 ```cpp
-long long getSum(const int a[], int n) {
+long long getSum(int a[], int n) {
     long long sum = 0;
     for (int i = 0; i < n; i++) {
         sum += a[i];
@@ -535,7 +535,7 @@ long long getSum(const int a[], int n) {
 ```
 
 ```cpp
-int a[] = {1, 2, 3};
+int a[3] = {1, 2, 3};
 cout << getSum(a, 3); // 6
 ```
 
@@ -619,7 +619,7 @@ int main() {
     vector<Cow> cows = {{1, 80}, {2, 90}, {3, 90}};
     sort(cows.begin(), cows.end(), cmp);
 
-    for (const Cow& cow : cows) {
+    for (Cow& cow : cows) {
         cout << cow.id << ' ' << cow.score << '\n';
     }
     return 0;
