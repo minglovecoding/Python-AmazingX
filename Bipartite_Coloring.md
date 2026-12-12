@@ -194,7 +194,7 @@ int main() {
 }
 ```
 
-时间复杂度 $O(N+M)$，空间复杂度 $O(N+M)$。
+时间复杂度 O(N+M)，空间复杂度 O(N+M)。
 
 **节点第一次入队时就染色，避免被多个邻居重复加入队列。**
 
@@ -1006,15 +1006,4 @@ $$
 | 2026 First Contest | [Mooclear Reactor](https://usaco.org/index.php?page=viewproblem2&cpid=1543) | 沿边传播正负号，将节点值表示为 \(s_i x+b_i\)；检查环上的约束；结合区间扫描 |
 | 2022 February      | [Redistributing Gifts](https://usaco.org/index.php?page=viewproblem2&cpid=1206) | 可以把“奶牛—可接受礼物”看作二分图，理解合法分配与交换环；常用解法为有向图可达性 |
 | 2022 February      | [Redistributing Gifts](https://usaco.org/index.php?page=viewproblem2&cpid=1209) | 合法分配可以理解为完美匹配计数；全解结合置换环与状态压缩 DP  |
-
-| 层次 | 题目 | 本题要练会什么 |
-| --- | --- | --- |
-| 基础 | 自定义二分图判定模板 | 独立写 BFS/DFS 染色与冲突判断 |
-| 基础 | [P1330 封锁阳光大学](https://www.luogu.com.cn/problem/P1330) | 连通块两侧计数、最小选择 |
-| 银组核心 | [The Great Revegetation](https://usaco.org/index.php?page=viewproblem2&cpid=920) | 同色/异色约束、$2^C$ 方案数 |
-| 银组应用 | [Clock Tree](https://usaco.org/index.php?page=viewproblem2&cpid=1016) | 树的二分组与不变量 |
-| 银组拓展 | [Grass Planting](https://usaco.org/index.php?page=viewproblem2&cpid=894) | 从限制推导颜色下界，再证明可达 |
-| 综合 | [P1525 关押罪犯](https://www.luogu.com.cn/problem/P1525) | 二分答案 + 染色，或并查集维护异色约束 |
-| 金组核心 | [Barn Painting](https://usaco.org/index.php?page=viewproblem2&cpid=766) | 树上多颜色方案计数、树形 DP |
-| 金组拓展 | [A Pie for a Pie](https://usaco.org/index.php?page=viewproblem2&cpid=765) | 两类节点建模、反向多源 BFS 与区间检索 |
 

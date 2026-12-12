@@ -59,8 +59,8 @@ void enumerate(const vector<ll>& a, int i, int end, ll sum, vector<ll>& sums) {
         sums.push_back(sum);
         return;
     }
-    enumerate(a, i + 1, end, sum, sums);
-    enumerate(a, i + 1, end, sum + a[i], sums);
+    enumerate(a, i + 1, end, sum, sums);  //不选
+    enumerate(a, i + 1, end, sum + a[i], sums);  //选
 }
 
 int main() {
@@ -189,7 +189,7 @@ int main() {
     sort(right.begin(), right.end(), byKey);
 
     vector<ll> ans(n + 1);
-    size_t i = 0, j = 0;
+    int i = 0, j = 0;
     while (i < left.size() && j < right.size()) {
         if (left[i].key < right[j].key) {
             ++i;
@@ -199,7 +199,7 @@ int main() {
             Point key = left[i].key;
             array<int, 21> rightFreq{};  //int rightFreq[21] = {};
             while (j < right.size() && right[j].key == key) {
-                ++rightFreq[right[j].count];
+                ++rightFreq[right[j].count];  //统计指令数
                 ++j;
             }
             // 每条左半记录代表一种方案，逐条累加等价于乘左半频次。
@@ -213,6 +213,35 @@ int main() {
     }
 
     for (int k = 1; k <= n; ++k) cout << ans[k] << '\n';
+}
+```
+
+```c++
+//相向双指针
+int i = 0, j = (int)R.size() - 1;
+while(i < L.size() && j >= 0){
+    long long x = L[i].x + R[j].x;
+    long long y = L[i].y + R[j].y;
+    if(x < gx || (x == gx && y < gy)){
+        i++;
+    }
+    else if(x > gx || (x == gx && y > gy)){
+        j--;
+    }
+    else{
+        long long freq[21] = {};
+        auto l = L[i], r = R[j];
+        while(j >= 0 && R[j].x == r.x && R[j].y == r.y){
+            freq[R[j].cnt]++;
+            j--;
+        }
+        while(i < L.size() && L[i].x == l.x && L[i].y == l.y){
+            for(int k = 0; k <= n-mid; k++){
+                ans[L[i].cnt+k] += freq[k];
+            }
+            i++;
+        }
+    }
 }
 ```
 
