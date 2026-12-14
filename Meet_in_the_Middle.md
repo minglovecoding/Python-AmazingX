@@ -237,7 +237,7 @@ while(i < L.size() && j >= 0){
         }
         while(i < L.size() && L[i].x == l.x && L[i].y == l.y){
             for(int k = 0; k <= n-mid; k++){
-                ans[L[i].cnt+k] += freq[k];
+                ans[L[i].cont+k] += freq[k];
             }
             i++;
         }
