@@ -192,20 +192,25 @@ for (int i = 0; i + k <= (int)s.size(); i++) {
 using namespace std;
 
 int main() {
+    freopen("whereami.in","r",stdin);
+    freopen("whereami.out","w",stdout);
+
     int n;
     string s;
     cin >> n >> s;
-    for (int k = 1; k <= n; k++) {
+    for (int k = n; k >=1; k--) {
         set<string> seen;
-        bool good = true;
+        bool flag = true;
         for (int i = 0; i + k <= n; i++) {
-            if (!seen.insert(s.substr(i, k)).second) {
-                good = false;
+            string s1=s.substr(i, k);
+            if (seen.count(s1)>0) {
+                flag = false;
                 break;
             }
+            seen.insert(s1);
         }
-        if (good) {
-            cout << k << '\n';
+        if (!flag) {
+            cout << k+1 << '\n';
             return 0;
         }
     }

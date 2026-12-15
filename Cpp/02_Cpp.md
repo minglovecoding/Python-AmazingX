@@ -184,6 +184,9 @@ int main(){
    goods["orange"]=5;
    cout<<goods["apple"]<<endl;
    cout<<goods.size();
+   for(auto x:goods){
+     cout<<x.first<<" "<<x.second<<endl;
+   }
    return 0;
 }
 ```
@@ -228,6 +231,7 @@ int main(){
    for(auto iter=s1.begin();iter!=s1.end();iter++){
       cout<<*iter<<endl;
    }
+  s1.count(x)
    //cout<<*s1.begin()<<endl;
    //cout<<*s1.begin()+1<<endl;
    //cout<<*s1.begin()+2<<endl;
