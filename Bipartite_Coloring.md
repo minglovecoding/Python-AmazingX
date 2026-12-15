@@ -1,4 +1,4 @@
-## 二分图与染色：从两类分组到树上 DP
+## 📚二分图与染色：从两类分组到树上 DP
 
 ## 一、先分清三个概念
 
@@ -8,17 +8,9 @@
 | 二染色 | 用 0、1 给节点赋值，使每条边两端颜色不同 | BFS/DFS 检查是否出现冲突 |
 | 一般图染色 | 用若干种颜色，满足题目规定的颜色关系 | 三种颜色的树上方案计数 |
 
-**无向图是二分图，当且仅当它能被合法二染色。**
-
-但是，题目中出现“两类对象”或“颜色”时，还要判断到底要求什么：
-
-- 已知两类对象，可能直接得到二分图结构，不需要再运行染色判定。
-- 同色/异色关系是二元约束系统，不一定是原图的普通二染色。
-- 三种颜色的方案计数，需要进一步考虑 DP，不能直接套二染色模板。
-
 ## 二、二分图是什么
 
-对于无向图 $G=(V,E)$，如果可以把节点集合划分为 $L,R$ 两部分，使每条边 $(u,v)$ 都有一端在 L、另一端在 R，那么 G 是二分图。
+对于无向图 G=(V,E)，如果可以把节点集合划分为 L,R 两部分，使每条边 (u,v) 都有一端在 L、另一端在 R，那么 G 是二分图。
 
 $$
 L\cap R=\varnothing,\qquad L\cup R=V
@@ -26,11 +18,11 @@ $$
 
 同一组内部没有边。
 
-注意：**两组人数不一定相等，也不要求图连通。** 孤立点也可以被分到任意一组。
+注意：两组人数不一定相等，也不要求图连通。 孤立点也可以被分到任意一组。
 
 ### 1. 一个合法例子
 
-下面是一个四边形：L 组为 `{1,3}`，R 组为 `{2,4}`。
+下面是一个四边形：L 组为 `{1,3}`，R 组为 `{2,4}`，边只跨越两组，所以是二分图。
 
 ```mermaid
 flowchart LR
@@ -47,8 +39,6 @@ flowchart LR
     c --- d
     d --- a
 ```
-
-边只跨越两组，所以是二分图。
 
 ### 2. 一个不合法例子
 
@@ -104,8 +94,6 @@ $$
 - 深度为奇数的节点放入另一组。
 
 森林同理，每棵树分别处理即可。
-
-自环要求同一节点与自己异色，所以有自环的图不是二分图；重复加入一条无向边则不会改变二染色是否可行。
 
 ## 四、BFS 二染色
 
@@ -192,9 +180,8 @@ int main() {
         cout << color[u] << (u == n ? '\n' : ' ');
     }
 }
+//时间复杂度 O(N+M)，空间复杂度 O(N+M)。
 ```
-
-时间复杂度 O(N+M)，空间复杂度 O(N+M)。
 
 **节点第一次入队时就染色，避免被多个邻居重复加入队列。**
 
@@ -228,7 +215,7 @@ bool dfs(int u, int c) {
 | 递归 DFS | 代码短，容易对应递归思路 | 长链可能导致递归栈溢出 |
 | 显式栈 DFS | 避免递归深度问题 | 同样在首次入栈时染色 |
 
-二分图判定不要求最短路，因此 DFS、BFS 都能正确完成。深度可能达到 $10^5$ 时，本课完整程序优先使用非递归实现。
+二分图判定不要求最短路，因此 DFS、BFS 都能正确完成。深度可能达到 10^5 时，本课完整程序优先使用非递归实现。
 
 ## 六、每个连通块有多少种二染色
 
@@ -250,9 +237,7 @@ $$
 
 - 连通块 `{1,2,3}` 有两种染法。
 - 连通块 `{4}` 有两种染法。
-- 总计 $2\times 2=4$ 种。
-
-若题目已经固定某些节点颜色，每个连通块不再一定有两种选择，必须检查固定条件是否冲突。
+- 总计 2 * 2=4 种。
 
 ## 七、练习：每个连通块选较小的一组
 
@@ -265,7 +250,7 @@ $$
 1. 至少一端被封锁，否则这条道路没有被封锁。
 2. 不能两端都被封锁，否则相邻河蟹冲突。
 
-合起来就是：**每条边恰好有一个端点被选。**
+合起来就是：每条边恰好有一个端点被选。
 
 因此可以把“选”与“不选”作为两种颜色，先判定二分图。
 
@@ -277,9 +262,9 @@ $$
 \text{答案}=\sum_{\text{连通块 }C}\min(\operatorname{cnt}_0(C),\operatorname{cnt}_1(C))
 $$
 
-孤立点没有道路需要封锁，可以选 0 个，对应 $\min(1,0)=0$。
+孤立点没有道路需要封锁，可以选 0 个，对应 min(1,0)=0。
 
-**这是“每条边恰好选一端”的结论，不是一般二分图最小点覆盖的通用算法。** 如果只要求至少选一端、允许两端都选，不能直接照搬。
+这是“每条边恰好选一端”的结论，不是一般二分图最小点覆盖的通用算法。 如果只要求至少选一端、允许两端都选，不能直接照搬。
 
 ### 3. 完整代码
 
@@ -304,7 +289,7 @@ int main() {
     queue<int> q;
     for (int start = 1; start <= n; start++) {
         if (color[start] != -1) continue;
-        int cnt[2] = {1, 0};
+        int cnt[2] = {1, 0};  //把起点放进去
         color[start] = 0;
         q.push(start);
         while (!q.empty()) {
@@ -327,22 +312,9 @@ int main() {
 }
 ```
 
-时间与空间均为 $O(N+M)$。
+***
 
-## 八、银组与金组真题路线
-
-| 组别与年份 | 题目 | 本章对应内容 | 需要额外掌握 |
-| --- | --- | --- | --- |
-| 2019 February Silver | [The Great Revegetation](https://usaco.org/index.php?page=viewproblem2&cpid=920) | 同色/异色约束、连通块方案计数 | 异或关系 |
-| 2020 February Silver | [Clock Tree](https://usaco.org/index.php?page=viewproblem2&cpid=1016) | 树的二分染色、交替和 | 模 12 不变量 |
-| 2019 January Silver | [Grass Planting](https://usaco.org/index.php?page=viewproblem2&cpid=894) | 距离 1、2 的节点必须异色 | 树的最大度数、构造证明 |
-| 2026 First Contest | [Mooclear Reacto](https://usaco.org/index.php?page=viewproblem2&cpid=1543&utm_source=chatgpt.com) | / | / |
-| 2017 December Gold | [Barn Painting](https://usaco.org/index.php?page=viewproblem2&cpid=766) | 相邻异色的三染色方案计数 | 树形 DP |
-| 2017 December Gold | [A Pie for a Pie](https://usaco.org/index.php?page=viewproblem2&cpid=765) | 两类节点间的交替转移 | 反图、多源 BFS、有序集合 |
-
-本章不是把这些题全部归为“二分图判定”：前两题直接运用两类分组；Grass Planting、Barn Painting 是染色拓展；A Pie for a Pie 是已知两类节点的有向图建模。
-
-## 九、银组真题一：The Great Revegetation
+## 银组真题一：[The Great Revegetation](https://usaco.org/index.php?page=viewproblem2&cpid=920)
 
 ### 1. 题意与建模
 
@@ -351,7 +323,7 @@ int main() {
 - `S u v`：u、v 的草必须相同。
 - `D u v`：u、v 的草必须不同。
 
-求合法方案数，以二进制输出。注意这是银组版本，不是同名铜组题。
+求合法方案数，以二进制输出。
 
 ### 2. 把关系统一成异或
 
@@ -468,7 +440,7 @@ int main() {
 }
 ```
 
-时间与空间复杂度均为 $O(N+M)$，输出本身需要 $O(C)$ 时间。
+时间与空间复杂度均为 O(N+M)，输出本身需要 O(C) 时间。
 
 ## 十、从染色衔接到并查集
 
@@ -478,7 +450,7 @@ int main() {
 
 ### 1. 扩展域思路
 
-用 $2N$ 个元素：
+用 2N 个元素：
 
 - `x` 表示 x 对应的一侧。
 - `x+n` 表示与 x 对立的一侧。
@@ -514,65 +486,83 @@ if (dsu.same(u, u + n) || dsu.same(v, v + n)) {
 
 本节了解联系即可，不要求第一次学习就掌握带权并查集或 2-SAT。一般布尔约束也不一定都能简化成同色/异色关系。
 
-## 十一、银组真题二：Clock Tree
+## 银组真题二：[Clock Tree](https://usaco.org/index.php?page=viewproblem2&cpid=1016)
 
-### 1. 染色的作用
+### **1. 把树分成两组**
 
-给树上的房间分成 A、B 两组，相邻房间组别不同。走廊每走一步，就会从一组进入另一组。
+任选一个点 DFS，按深度奇偶把节点分为 A、B 两组。树上每条边都连接不同组，所以走路时一定交替进入两组。
 
-因此每次行走对两组时钟和的影响有固定的奇偶规律。
+统计两组的节点数 `countA、countB`，以及初始钟面数字总和 `sumA、sumB`。
 
-### 2. 统计两个组
+### **2. 考虑从 A 组出发**
 
-设：
+令：
+$$
+D=(sumA-sumB)\bmod12
+$$
+起点的时钟最初不增加。之后：
+
+- 第一步进入 B 组，`sumB` 加一，差值变为 \(D-1\)。
+- 第二步进入 A 组，`sumA` 加一，差值恢复为 \(D\)。
+
+因此，无论走多久，这个差值只会在 D 和 D-1 之间交替。
+
+最终所有时钟都指向 12，两组的和模 12 都为 0，所以差值必须为 0。因此，从 A 组出发必要条件满足：
+$$
+D=0\quad\text{或}\quad D=1
+$$
+
+### 3. 证明是充分条件
+
+先看两节点树：设起点读数为 `a`，另一个为 `b`。走偶数步时两者增加次数相同，可以同时归零当且仅当 `a-b≡0`；走奇数步时另一个节点多增加一次，可以同时归零当且仅当 `a-b≡1`。
+
+对于更大的树，选一个不是起点的叶子 `x`，父节点为 `p`。每次走 `p→x→p` 都让两个端点各加一，不改变交替和。访问到 `p` 后，可以这样往返，直到 `x` 指向 `12`，再不进入 `x`。
+
+这等价于从当前局面中消去一个叶子，余下仍是一棵树。沿起点到 `p` 的路径来到当前局面，只会让“以当前位置为起点的交替和”在 `0、1` 之间切换，因此归纳条件得以保持。递归消去叶子，归约到两节点情形，便可构造满足要求的行走。
+
+### **4. 根据差值直接统计起点**
+
+统一计算非负余数：
+
+```
+int D = ((sumA - sumB) % 12 + 12) % 12;
+```
+
+| `D`  | 合法起点   | 答案     |
+| ---- | ---------- | -------- |
+| 0    | 两组都可以 | `N`      |
+| 1    | 只有 A 组  | `countA` |
+| 11   | 只有 B 组  | `countB` |
+| 其他 | 都不可以   | `0`      |
+
+其中D=11时，所以从 B 组看，差值恰好是 1。
+
+### 5. O(N²) 基础解法
+
+枚举每个起点，做一次 DFS，按深度奇偶累加时钟。得到的交替和模 `12` 后为 `0` 或 `1`，该起点可行。
+
+### 6. O(N) 优化：只需要一次染色
+
+- **\(O(N^2)\)**：每个起点都重新遍历，计算交替和。
+- **\(O(N)\)**：发现同组起点的交替和相同，另一组恰好取相反数，因此只计算一次。
+
+固定一种二分染色，令两组读数和模 `12` 分别为 `S0、S1`，节点数为 `C0、C1`，设：
 
 $$
-S_A=\sum_{u\in A}a_u,\qquad S_B=\sum_{u\in B}a_u
+d=(S0-S1+12)\bmod12.
 $$
 
-并统计组大小 $|A|,|B|$。时钟读数 12 等价于模 12 的 0。
+| d    | 可行起点      | 答案 |
+| ---- | ------------- | ---- |
+| 0    | 两组都可行    | N    |
+| 1    | 只有 0 组可行 | C0   |
+| 11   | 只有 1 组可行 | C1   |
+| 其他 | 都不可行      | 0    |
 
-定义：
+原因：同组任意两点的距离为偶数，选其中哪个作为起点都不会改变正负分组；换到另一组则交替和取相反数。
 
-$$
-\Delta=(S_A-S_B)\bmod 12
-$$
-
-实现时把余数规范到 0 至 11。
-
-### 3. 判定表
-
-| 差值 | 哪些起点可行 | 答案 |
-| --- | --- | --- |
-| 0 | 两组所有节点 | N |
-| 1 | A 组节点 | $|A|$ |
-| 11，也就是 -1 | B 组节点 | $|B|$ |
-| 其他 | 都不可行 | 0 |
-
-### 4. 为什么出现 0 与 1
-
-假设起点在 A。出发前不增加起点读数；第一步进入 B，第二步进入 A，之后交替。
-
-- 走偶数步：两组增加次数相同，差值不变。
-- 走奇数步：B 比 A 多增加一次，差值减 1。
-
-最终所有读数都是 12，差值必须为 0，因此初始差值只能为 0 或 1。起点在 B 时同理，条件为 0 或 -1。
-
-### 5. 充分性为什么也成立
-
-这里不能只证明必要性就直接宣布全解。可以利用树的叶子结构归纳：
-
-1. 始终以当前位置作为参考起点，定义到当前点距离偶数的节点取正号、奇数的取负号，得到交替和 q。
-2. 每移动一步，所有正负号翻转，且新进入节点加 1，所以 $q'\equiv1-q\pmod{12}$；因此 q 属于 `{0,1}` 的条件会保持。
-3. 选一个非当前位置的叶子 x，先走到它的父节点 p。途中每一步的增加已经由上式计入。
-4. 反复执行 `p→x→p`，直到 x 读数为 12，然后不再进入 x。往返让两个异色端点各加一，不改变以 p 为参考的交替和；删除 x 后条件仍保持。
-5. 逐步归约到两个节点。设当前点读数 a，另一点 b；当 $a-b\equiv0$ 时可用偶数步归零，当 $a-b\equiv1$ 时可用奇数步归零。
-
-因此条件也是充分的。这个证明可以作为数学拓展；课堂主线先理解二分组与判定表。
-
-### 6. 完整代码
-
-```cpp
+```c++
+//BFS染色法
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -582,44 +572,103 @@ int main() {
     int n;
     cin >> n;
     vector<int> a(n + 1);
-    for (int u = 1; u <= n; u++) cin >> a[u];
+    for (int u = 1; u <= n; u++) {
+        cin >> a[u];
+    }
     vector<vector<int>> adj(n + 1);
-    for (int i = 1; i < n; i++) {
+    for (int i = 0; i < n - 1; i++) {
         int u, v;
         cin >> u >> v;
         adj[u].push_back(v);
         adj[v].push_back(u);
     }
-    vector<int> color(n + 1, -1);
-    int cnt[2] = {0, 0}, sum[2] = {0, 0};
+    int sumA = 0, sumB = 0;
+    int countA = 0, countB = 0;
+    vector<int> color(n + 1, 0);
     queue<int> q;
-    color[1] = 0;
+    color[1] = 1;
     q.push(1);
     while (!q.empty()) {
         int u = q.front();
         q.pop();
-        cnt[color[u]]++;
-        sum[color[u]] += a[u];
+        if (color[u] == 1) {
+            sumA += a[u];
+            countA++;
+        } else {
+            sumB += a[u];
+            countB++;
+        }
         for (int v : adj[u]) {
-            if (color[v] != -1) continue;
-            color[v] = color[u] ^ 1;
+            if (color[v] != 0) continue;
+            color[v] = -color[u];
             q.push(v);
         }
     }
-    int difference = ((sum[0] - sum[1]) % 12 + 12) % 12;
+    int r = ((sumA - sumB) % 12 + 12) % 12;
     int answer = 0;
-    if (difference == 0) answer = n;
-    else if (difference == 1) answer = cnt[0];
-    else if (difference == 11) answer = cnt[1];
+    if (r == 0) answer = n;
+    else if (r == 1) answer = countA;
+    else if (r == 11) answer = countB;
     cout << answer << '\n';
+    return 0;
 }
 ```
 
-时间 $O(N)$，空间 $O(N)$。本题树连通，从 1 出发就能访问所有节点。
+```c++
+//DFS非递归染色法
+#include <bits/stdc++.h>
+using namespace std;
 
-样例中 A=`{1,3,4}`，和为 33；B=`{2}`，和为 10。差值为 23 模 12，即 11，所以只有 B 中的节点 2 可以作为起点。
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
 
-## 十二、银组染色拓展：Grass Planting
+    vector<int> a(n + 1);
+    for (int u = 1; u <= n; u++) {
+        cin >> a[u];
+    }
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < n - 1; i++) {
+        int u, v;
+        cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    int sumA = 0, sumB = 0;
+    int countA = 0, countB = 0;
+    // 节点、父节点、所属组（1 或 -1）
+    stack<tuple<int, int, int>> st;
+    st.push({1, 0, 1});
+    while (!st.empty()) {
+        auto [u, parent, sign] = st.top();
+        st.pop();
+        if (sign == 1) {
+            sumA += a[u];
+            countA++;
+        } else {
+            sumB += a[u];
+            countB++;
+        }
+        for (int v : adj[u]) {
+            if (v == parent) continue;
+            st.push({v, u, -sign});
+        }
+    }
+    int q = ((sumA - sumB) % 12 + 12) % 12;
+    int answer = 0;
+    if (q == 0) answer = n;
+    else if (q == 1) answer = countA;
+    else if (q == 11) answer = countB;
+    cout << answer << '\n';
+    return 0;
+}
+```
+
+**手算官方样例：**以节点 `2` 所在组为 0 组，`S0=10`，`S1=(11+11+11)%12=9`，`d=1`，只有节点 `2` 可作为起点，答案 `1`。
+
+## 银组染色拓展：Grass Planting
 
 ### 1. 为什么不是两种颜色
 
@@ -681,7 +730,7 @@ int main() {
 
 时间 $O(N)$、空间 $O(N)$。本题只需输出最少颜色数，不要求真的构造染色。
 
-## 十三、金组真题一：Barn Painting
+## 金组真题一：Barn Painting
 
 ### 1. 从二染色转向三染色计数
 
@@ -811,7 +860,7 @@ int main() {
 
 若完全没有固定颜色，可以用 $3\cdot2^{N-1}$ 自检：根有 3 种，其他每个节点有 2 种。
 
-## 十四、金组真题二：A Pie for a Pie
+## 金组真题二：A Pie for a Pie
 
 > 这是二分结构的建模应用，重点不是判定二染色。建议作为第二课或拓展阅读。
 
@@ -953,7 +1002,7 @@ int main() {
 
 样例输出为 3、1：第二块 Bessie 的派对 Elsie 评分为 0，因此一送出就结束，答案为 1。
 
-## 十五、网格中的黑白染色
+## 网格中的黑白染色
 
 只允许上下左右移动的网格，可以按坐标奇偶划分：
 
@@ -997,13 +1046,18 @@ $$
 
 每次检查 $O(N+M)$，二分共 $O(\log(W_{\max}+1))$ 次。也可从大到小排序怨气值，用扩展域并查集逐步加入异色约束，首次矛盾时得到答案。
 
-本题可作为连接上一课并查集与本课染色的综合练习；它不是 USACO 真题。
+## 真题练习表
 
-## 课后练习表
+| 组别与年份           | 题目                                                         | 本章对应内容                  | 需要额外掌握             |
+| -------------------- | ------------------------------------------------------------ | ----------------------------- | ------------------------ |
+| 2019 February Silver | [The Great Revegetation](https://usaco.org/index.php?page=viewproblem2&cpid=920) | 同色/异色约束、连通块方案计数 | 异或关系                 |
+| 2020 February Silver | [Clock Tree](https://usaco.org/index.php?page=viewproblem2&cpid=1016) | 树的二分染色、交替和          | 模 12 不变量             |
+| 2019 January Silver  | [Grass Planting](https://usaco.org/index.php?page=viewproblem2&cpid=894) | 距离 1、2 的节点必须异色      | 树的最大度数、构造证明   |
+| 2017 December Gold   | [Barn Painting](https://usaco.org/index.php?page=viewproblem2&cpid=766) | 相邻异色的三染色方案计数      | 树形 DP                  |
+| 2017 December Gold   | [A Pie for a Pie](https://usaco.org/index.php?page=viewproblem2&cpid=765) | 两类节点间的交替转移          | 反图、多源 BFS、有序集合 |
 
-| 年份               | 真题                                                         | 对应知识点                                                   |
-| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | 2026 First Contest | [Mooclear Reactor](https://usaco.org/index.php?page=viewproblem2&cpid=1543) | 沿边传播正负号，将节点值表示为 \(s_i x+b_i\)；检查环上的约束；结合区间扫描 |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | 2022 February      | [Redistributing Gifts](https://usaco.org/index.php?page=viewproblem2&cpid=1206) | 可以把“奶牛—可接受礼物”看作二分图，理解合法分配与交换环；常用解法为有向图可达性 |
 | 2022 February      | [Redistributing Gifts](https://usaco.org/index.php?page=viewproblem2&cpid=1209) | 合法分配可以理解为完美匹配计数；全解结合置换环与状态压缩 DP  |
 
