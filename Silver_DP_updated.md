@@ -125,72 +125,182 @@ $$
 dp[i][used][g]=\text{打完前 i 轮，已经换过 used 次，当前手势为 g 的最多胜场}.
 $$
 
-`used` 为 0 或 1，`g` 为 H、P、S 三种之一。相同状态中，只保留胜场最多的历史：它们未来可用的机会与当前手势相同。
+`used` 为 0 或 1，`g` 为 H、P、S 三种之一，对于相同状态，只保留胜场最多的方案，因为它们未来能够做的选择相同。
 
 ### 2. 按“本轮是否换手势”分类
 
-设 `win(g,a[i])` 表示本轮手势 g 能否战胜对手：
+每轮有两种选择，从状态 `dp[i][used][g]` 出发：
 
-1. 不换手势：`next[used][g]` 用 `dp[used][g] + win(g,a[i])` 更新。
-2. 不是第一轮且 `used==0` 时，可以在本轮开始前换为另一手势 h：用 `dp[0][g]+win(h,a[i])` 更新 `next[1][h]`。
+- **继续使用手势 `g`**，更新：
 
-省略轮数这一维后，初始三种手势都可以自由选择，所以 `dp[0][g]=0`；尚未进行任何比赛时不能声称已经换过手势，`dp[1][g]` 设为负无穷。第一轮直接选择初始手势，不消耗更换机会。
+  ```c++
+  dp[i + 1][used][g]
+  ```
 
-程序将轮数这一维滚动掉：`dp` 只读上一轮，`next` 写这一轮。**这仍然是按轮数推进的线性 DP，不是只有一个数组下标才叫线性 DP。**
+- **还没换过手势**，可以换成另一个手势 `h`，更新：
+
+  ```c++
+  dp[i + 1][1][h]
+  ```
+
+两种转移都要加上“新手势能否赢下本轮”的分数。
+
+初始化与答案：比赛开始前，可以自由选择初始手势：
+
+```
+dp[0][0][g] = 0;
+```
+
+其他状态设为-1，表示不可达。最终对所有 `dp[n][used][g]` 取最大值，因为不一定必须更换手势。
 
 ### 3. 完整代码
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
+const int Nmax = 100005;
+const int NEG = -1;
+int dp[Nmax][2][3];
 
+// H=0，P=1，S=2
+int win(int me, int other) {
+    return (me == 0 && other == 2) ||
+           (me == 1 && other == 0) ||
+           (me == 2 && other == 1);
+}
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+
     int n;
     cin >> n;
-    const int NEG = -1000000000;
-    // 手势编号：H=0，P=1，S=2。
-    auto win = [](int me, int other) {
-        return (me == 0 && other == 2) ||
-               (me == 1 && other == 0) ||
-               (me == 2 && other == 1);
-    };
-    array<array<int, 3>, 2> dp{};
-    dp[1].fill(NEG);
+    // 初始化：不可达状态为负无穷
+    for (int i = 0; i <= n; i++) {
+        for (int used = 0; used <= 1; used++) {
+            for (int g = 0; g < 3; g++) {
+                dp[i][used][g] = NEG;
+            }
+        }
+    }
+
+    // 初始手势可以自由选择
+    for (int g = 0; g < 3; g++) {
+        dp[0][0][g] = 0;
+    }
+
     for (int i = 0; i < n; i++) {
         char c;
         cin >> c;
         int other = (c == 'H' ? 0 : c == 'P' ? 1 : 2);
-        array<array<int, 3>, 2> next;
-        for (auto &row : next) row.fill(NEG);
         for (int used = 0; used <= 1; used++) {
-            for (int gesture = 0; gesture < 3; gesture++) {
-                if (dp[used][gesture] == NEG) continue;
-                // 本轮继续使用原手势。
-                next[used][gesture] = max(next[used][gesture],
-                                         dp[used][gesture] + win(gesture, other));
-                // 在本轮开始前，使用唯一一次换手势机会。
-                if (used == 0 && i > 0) {
-                    for (int newGesture = 0; newGesture < 3; newGesture++) {
-                        if (newGesture == gesture) continue;
-                        next[1][newGesture] = max(next[1][newGesture],
-                            dp[0][gesture] + win(newGesture, other));
+            for (int g = 0; g < 3; g++) {
+                if (dp[i][used][g] == NEG) continue;
+
+                // 1. 继续使用当前手势
+                dp[i + 1][used][g] = max(
+                    dp[i + 1][used][g],
+                    dp[i][used][g] + win(g, other)
+                );
+
+                // 2. 第一轮之后，可以使用一次换手势机会
+                if (used == 0 && i > 0) {//打完一轮才更换比较好，不然没必要白白浪费更换机会
+                    for (int h = 0; h < 3; h++) {
+                        if (h == g) continue;
+
+                        dp[i + 1][1][h] = max(
+                            dp[i + 1][1][h],
+                            dp[i][0][g] + win(h, other)
+                        );
                     }
                 }
             }
         }
-        dp = next;
     }
     int answer = 0;
-    for (const auto &row : dp) {
-        for (int value : row) answer = max(answer, value);
+    for (int used = 0; used <= 1; used++) {
+        for (int g = 0; g < 3; g++) {
+            answer = max(answer, dp[n][used][g]);
+        }
     }
     cout << answer << '\n';
+    return 0;
 }
+//时间复杂度O(N)
 ```
 
-状态总数为 `N*2*3`，每次最多枚举 3 个新手势，因此时间 O(N)，滚动后额外空间 O(1)。样例对手为 `P P H P S`，答案为 4。
+```c++
+//使用滚动数组
+//dp[used][g] 保存上一轮的结果，next[used][g] 保存这一轮的结果。
+#include <bits/stdc++.h>
+using namespace std;
+
+const int NEG = -1;
+
+int win(int me, int other) {
+    return (me == 0 && other == 2) ||
+           (me == 1 && other == 0) ||
+           (me == 2 && other == 1);
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+
+    // H=0，P=1，S=2
+    int dp[2][3] = {
+        {0, 0, 0},
+        {NEG, NEG, NEG}
+    };
+
+    for (int i = 0; i < n; i++) {
+        char c;
+        cin >> c;
+        int other = (c == 'H' ? 0 : c == 'P' ? 1 : 2);
+
+        int next[2][3] = {
+            {NEG, NEG, NEG},
+            {NEG, NEG, NEG}
+        };
+
+        for (int used = 0; used <= 1; used++) {
+            for (int g = 0; g < 3; g++) {
+                if (dp[used][g] == NEG) continue;
+
+                // 不换手势
+                next[used][g] = max(
+                    next[used][g],
+                    dp[used][g] + win(g, other)
+                );
+
+                // 更换一次手势
+                if (used == 0 && i > 0) {
+                    for (int h = 0; h < 3; h++) {
+                        if (h == g) continue;
+
+                        next[1][h] = max(
+                            next[1][h],
+                            dp[0][g] + win(h, other)
+                        );
+                    }
+                }
+            }
+        }
+        swap(dp, next);
+    }
+
+    int answer = 0;
+    for (int used = 0; used <= 1; used++) {
+        for (int g = 0; g < 3; g++) {
+            answer = max(answer, dp[used][g]);
+        }
+    }
+    cout << answer << '\n';
+    return 0;
+}
+```
 
 ## 五、可达性 DP：Snow Boots
 
