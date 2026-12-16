@@ -1,33 +1,43 @@
-//1.当K=N一定是OK的，求最小的K是多少，所以可以把K从大到小进行遍历，并截取长度为K的字符串
-//2.把截取的字符串放到set里去，并使用count计算之前是否出现过
-//3.用flag进行标记，当出现重复字符串时，把flag置为false，并且跳出整个循环
-//4.if(!flag) 输出K+1即是答案
-#include <iostream>
-#include <set>
-#include <string>
+#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
-    freopen("whereami.in","r",stdin);
-    freopen("whereami.out","w",stdout);
-
-    int n;
-    string s;
-    cin >> n >> s;
-    for (int k = n; k >=1; k--) {
-        set<string> seen;
-        bool flag = true;
-        for (int i = 0; i + k <= n; i++) {
-            string s1=s.substr(i, k);
-            if (seen.count(s1)>0) {
-                flag = false;
-                break;
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, b;
+    cin >> n >> b;
+    vector<int> snow(n), depth(b), step(b);
+    for (int &value : snow) cin >> value;
+    for (int boot = 0; boot < b; boot++) cin >> depth[boot] >> step[boot];
+  
+    // reachable[i][boot]：穿着 boot 号靴子，能否到达位置 i。
+    vector<vector<bool>> reachable(n, vector<bool>(b, false));
+    reachable[0][0] = true;
+    for (int boot = 0; boot < b; boot++) {
+        for (int i = 0; i < n; i++) {
+            if (!reachable[i][boot]) continue;
+            // 继续穿当前靴子向前跳。
+            for (int j = i + 1; j < n && j - i <= step[boot]; j++) {
+                if (snow[j] <= depth[boot]) reachable[j][boot] = true;
             }
-            seen.insert(s1);
+            // 可以直接跳过若干双靴子，换上后面的一双。
+            for (int nextBoot = boot + 1; nextBoot < b; nextBoot++) {
+                if (snow[i] <= depth[nextBoot]) reachable[i][nextBoot] = true;
+            }
         }
-        if (!flag) {
-            cout << k+1 << '\n';
+    }
+    for (int boot = 0; boot < b; boot++) {
+        if (reachable[n - 1][boot]) {
+            cout << boot << '\n';
             return 0;
         }
     }
 }
+
+//2-5 7
+//3-4 8
+//5-2 6
+
+//2 
+//Odd Odd Odd
+

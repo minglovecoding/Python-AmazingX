@@ -2,6 +2,12 @@
 
 ## 一、课程路线：
 
+线性DP核心特点：状态之间的转移关系呈线性结构。
+
+简单来说，我们定义的 DP 状态可以用一维或二维数组表示，并且状态的推导顺序是 “线性的”—— 要么从左到右、要么从上到下，不会出现复杂的跳转。
+
+比如一维线性 DP 中，`dp[i]`的取值只依赖`dp[i-1]`、`dp[i-2]`等前面的状态；二维线性 DP 中，**`dp[i][j]`**也只依赖`dp[i-1][j]`、`dp[i][j-1]`等相邻的线性状态。
+
 | 学习主题 | 配套例题 | 本节要回答的问题 |
 | --- | --- | --- |
 | 从搜索到记忆化、递推 | 爬楼梯、Frog 1 教学模型 | 哪些不同历史可以合并？ |
@@ -350,8 +356,9 @@ int main() {
     vector<int> snow(n), depth(b), step(b);
     for (int &value : snow) cin >> value;
     for (int boot = 0; boot < b; boot++) cin >> depth[boot] >> step[boot];
+  
     // reachable[i][boot]：穿着 boot 号靴子，能否到达位置 i。
-    vector<vector<char>> reachable(n, vector<char>(b, false));
+    vector<vector<bool>> reachable(n, vector<bool>(b, false));
     reachable[0][0] = true;
     for (int boot = 0; boot < b; boot++) {
         for (int i = 0; i < n; i++) {
@@ -373,30 +380,14 @@ int main() {
         }
     }
 }
+//时间复杂度O(NB(N+B))
 ```
-
-有 NB 个状态，每个状态尝试至多 N 个位置、B 双后续靴子，总时间上界：
-
-$$
-O\bigl(NB(N+B)\bigr).
-$$
-
-空间 O(NB)。本题 N、B 均不超过 250，此写法可以用于完整数据。官方样例答案为 2，即最后使用 0-based 的第 2 双、也就是输入中的第 3 双靴子。
-
-### 5. 小例子
-
-雪深为 `[0,4,0]`：
-
-- 第 0 双：承受雪深 0，步长 1，无法离开起点。
-- 第 1 双：承受雪深 4，步长 1，可以走到终点。
-
-到起点的两种状态 `(0,0)` 与 `(0,1)`，后续能力不同，不能只用一个 `visited[0]` 合并。
 
 本题也可以用带已访问标记的 DFS 遍历状态图。DFS 与这里的递推共享同一组状态和合法转移，只是访问顺序不同。
 
 ## 六、倒序 DP 与字典序贪心：Moorbles
 
-**真题：** [2024 February Silver — Moorbles](https://usaco.org/index.php?page=viewproblem2&cpid=1400)
+[2024 February Silver — Moorbles](https://usaco.org/index.php?page=viewproblem2&cpid=1400)
 
 ### 1. 为什么不直接按弹珠数做 DP？
 
@@ -506,9 +497,10 @@ int main() {
     cin >> t;
     while (t--) solve();
 }
+//时间 O(MK)，空间 O(M)
 ```
 
-时间 O(MK)，空间 O(M)，弹珠数与需求用 `long long`。样例前 3 轮为 `(2,5)`、`(1,3)`、`(1,3)`，初始 10 颗，输出 `Even Even Odd`。
+弹珠数与需求用 `long long`。样例前 3 轮为 `(2,5)`、`(1,3)`、`(1,3)`，初始 10 颗，输出 `Even Even Odd`。
 
 ### 6. 课堂总结
 
