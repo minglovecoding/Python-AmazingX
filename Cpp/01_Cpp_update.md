@@ -503,7 +503,7 @@ cout << a; // 100
 只读取时，常用 `const` 引用避免复制：
 
 ```cpp
-long long getSum(const vector<int>& a) {
+long long getSum(vector<int>& a) {
     long long sum = 0;
     for (int x : a) {
         sum += x;

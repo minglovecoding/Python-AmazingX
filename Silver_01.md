@@ -18,6 +18,6 @@
 | **基础数学与位运算**                                 | 奇偶、取模、整除、最大公约数、二进制     | [Subsequences Summing to Sevens](https://usaco.org/index.php?page=viewproblem2&cpid=595)（2016.01）：前缀和模 7、同余性质；[Searching for Soulmates](https://usaco.org/index.php?page=viewproblem2&cpid=1182)（2022.01）：奇偶性、二进制与操作化简 |
 | **基础计数与去重**                                   | 分类计数、贡献法、补集、频次统计         | [Rectangular Pasture](https://usaco.org/index.php?page=viewproblem2&cpid=1063)（2020.12）：固定边界、乘法计数；[Dance Mooves](https://usaco.org/index.php?page=viewproblem2&cpid=1086)（2021.01）：合并位置集合并去重；[Just Green Enough](https://usaco.org/index.php?page=viewproblem2&cpid=1112)（2021.02）：两类矩形数量相减 |
 | **折半搜索**                                         | Meet in the Middle、子集枚举、两半匹配   | [Robot Instructions](https://usaco.org/index.php?page=viewproblem2&cpid=1207)（2022.02）：将指令分成两半，匹配位移与选择数量 |
-| **基础动态规划**                                     | 简单线性 DP、状态与转移、可达性 DP       | [Hoof, Paper, Scissors](https://usaco.org/index.php?page=viewproblem2&cpid=691)（2017.01）：可按位置、切换次数、手势定义 DP；[Snow Boots](https://usaco.org/index.php?page=viewproblem2&cpid=811)（2018.02）：位置与靴子编号构成二维状态 |
+| **线性动态规划**                                     | 简单线性 DP、状态与转移、可达性 DP       | [Hoof, Paper, Scissors](https://usaco.org/index.php?page=viewproblem2&cpid=691)（2017.01）：可按位置、切换次数、手势定义 DP；[Snow Boots](https://usaco.org/index.php?page=viewproblem2&cpid=811)（2018.02）：位置与靴子编号构成二维状态 |
 
 ***

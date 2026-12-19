@@ -99,6 +99,7 @@ l.clear();              // 清空
 
 ```c++
 #include<iostream>
+#include<stack>
 using namespace std;
 int main(){
    stack<double> s1;
@@ -107,8 +108,9 @@ int main(){
    s1.push(3.0);
    s1.push(4.0);
    cout<<s1.top()<<endl;
-   s1.pop();
+   s1.pop();  //删掉
    cout<<s1.top()<<endl;
+   cout<<s1.size()<<endl;
    return 0;
 }
 ```
@@ -231,7 +233,9 @@ int main(){
    for(auto iter=s1.begin();iter!=s1.end();iter++){
       cout<<*iter<<endl;
    }
-  s1.count(x)
+   //s1.count(x)
+   //s1.insert(x).second
+  
    //cout<<*s1.begin()<<endl;
    //cout<<*s1.begin()+1<<endl;
    //cout<<*s1.begin()+2<<endl;

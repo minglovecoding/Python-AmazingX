@@ -191,7 +191,7 @@ vector 的迭代器支持加减和计算距离；list、map 的迭代器不支�
 ```cpp
 list<int> values = {10, 20, 30};
 auto it = values.begin();
-advance(it, 2);
+advance(it, 2);  //对迭代器进行移动的
 cout << *it; // 30
 ```
 
@@ -413,7 +413,7 @@ cout << (~a);    // 01010101：取反
 位下标必须有效。按下标从 0 到 size - 1 遍历，是从低位到高位，与直接输出 bitset 的显示顺序相反。
 
 ```cpp
-for (size_t i = 0; i < a.size(); i++) {
+for (int i = 0; i < a.size(); i++) {
     cout << a[i]; // 01010101
 }
 ```
@@ -495,19 +495,29 @@ compare 返回负数、0、正数分别表示小于、相等、大于。c_str �
 
 ### 12. utility：pair、swap 与 move
 
-### 12.1 pair 与 make_pair
+### 12.1 pair 与 tuple
 
 ```cpp
 pair<int, string> p = {1, "hello"};
 cout << p.first << ' ' << p.second;
 //vector<pair<int,int>>cows;
 //cow.push_back({x,y});
-//tuple<int,int,int>Three_D;
-//Three_D.push_back({x,y,z});
+
+
 auto q = make_pair(1, string("hello")); // pair<int, string>
 ```
 
 `make_pair(1, "hello")` 的类型是 `pair<int, const char*>`。如果希望保存和比较字符串内容，明确使用 string。
+
+```c++
+//tuple<int,int,int>Three_D;
+//Three_D.push_back({x,y,z});
+vector<tuple<int,int,int>>cows={{1,2,3},{2,3,4},{3,4,5}};
+    for(auto [x,y,z]:cows){
+        cout<<x<<y<<z<<endl;
+    }
+    get<0>(cows[0])=2;
+```
 
 ### 12.2 swap
 

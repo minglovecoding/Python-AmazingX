@@ -1,43 +1,44 @@
+//1.DFS+剪枝
 #include <bits/stdc++.h>
-using namespace std;
+using namespace std; 
+vector<string>mp;
+int ans;
+int n,k;
 
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int n, b;
-    cin >> n >> b;
-    vector<int> snow(n), depth(b), step(b);
-    for (int &value : snow) cin >> value;
-    for (int boot = 0; boot < b; boot++) cin >> depth[boot] >> step[boot];
-  
-    // reachable[i][boot]：穿着 boot 号靴子，能否到达位置 i。
-    vector<vector<bool>> reachable(n, vector<bool>(b, false));
-    reachable[0][0] = true;
-    for (int boot = 0; boot < b; boot++) {
-        for (int i = 0; i < n; i++) {
-            if (!reachable[i][boot]) continue;
-            // 继续穿当前靴子向前跳。
-            for (int j = i + 1; j < n && j - i <= step[boot]; j++) {
-                if (snow[j] <= depth[boot]) reachable[j][boot] = true;
-            }
-            // 可以直接跳过若干双靴子，换上后面的一双。
-            for (int nextBoot = boot + 1; nextBoot < b; nextBoot++) {
-                if (snow[i] <= depth[nextBoot]) reachable[i][nextBoot] = true;
-            }
-        }
+void dfs(int x,int y,int direction,int cnt){
+    if(x>=n||y>=n||cnt>k) return;
+    if(x==n-1&&y==n-1){
+        ans++;
+        return;
     }
-    for (int boot = 0; boot < b; boot++) {
-        if (reachable[n - 1][boot]) {
-            cout << boot << '\n';
-            return 0;
-        }
+    if(cnt==k){
+        if(direction==0&&x!=n-1) return;
+        if(direction==1&&y!=n-1) return;
     }
+    if(mp[x][y]=='H') return;
+    //往下走
+    dfs(x+1,y,1,cnt+(direction==0));
+    //往右走
+    dfs(x,y+1,0,cnt+(direction==1));
 }
 
-//2-5 7
-//3-4 8
-//5-2 6
+void solve(){
+    dfs(0,0,-1,0);
+    cout<<ans<<endl;
+}
 
-//2 
-//Odd Odd Odd
+int main(){
+    ios_base::sync_with_stdio(0);
+    cin.tie(0);
 
+    int T;
+    cin>>T;
+    while(T--){
+        ans=0;
+        cin>>n>>k;
+        mp.resize(n);
+        for(auto &x:mp) cin>>x;
+        solve();
+    }
+    return 0;
+}

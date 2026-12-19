@@ -11,13 +11,15 @@ void dfs(int x,int y,int direction,int cnt){
         ans++;
         return;
     }
+    /*
     if(cnt==k){
         if(direction==0&&x!=n-1) return;
         if(direction==1&&y!=n-1) return;
-    }
+    }*/
     if(mp[x][y]=='H') return;
-
+    //往下走
     dfs(x+1,y,1,cnt+(direction==0));
+    //往右走
     dfs(x,y+1,0,cnt+(direction==1));
 }
 

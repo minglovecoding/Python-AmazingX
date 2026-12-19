@@ -15,7 +15,6 @@ int dfs(int x,int y,int direction,int cnt){
     if(memo[x][y][direction][cnt]!=-1){
         return memo[x][y][direction][cnt];
     }
-    
     int res=0;
     res+=dfs(x,y+1,0,cnt+(direction==1));
     res+=dfs(x+1,y,1,cnt+(direction==0));

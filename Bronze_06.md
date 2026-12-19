@@ -86,7 +86,7 @@ int main() {
 
 ### 5. 逆向思考与构造：通过前缀翻转得到目标串
 
-**问题：**初始有一个全为 `0` 的字符串。每次可以选择一个前缀，将其中的 `0、1` 全部翻转。构造操作，使字符串变成目标串。例如：
+**问题：**初始有一个全为 `0` 的字符串。每次可以选择前几个，将其中的 `0、1` 全部翻转。构造操作，使字符串变成目标串。例如：
 
 ```
 初始：000
@@ -110,15 +110,15 @@ int main() {
     cin >> target;
 
     vector<int> operations;
-    bool flipped = false; // 未处理位置的翻转状态维护
+    bool flipped = 0; // 未处理位置的翻转状态维护
 
     for (int i = (int)target.size() - 1; i >= 0; i--) {
-        int current = flipped;
+        int current = flipped;  //此点的实际值
         int wanted = target[i] - '0';
 
         if (current != wanted) {
-            operations.push_back(i + 1); // 翻转此前缀
             flipped = !flipped;
+            operations.push_back(i + 1); // 翻转此前缀
         }
     }
 
