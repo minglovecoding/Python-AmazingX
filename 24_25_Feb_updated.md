@@ -944,9 +944,7 @@ int main() {
 
 ---
 
-## 9. 铜组第一题：Reflection
-
-[题目](https://usaco.org/index.php?page=viewproblem2&cpid=1491) · [官方解析](https://usaco.org/current/data/sol_prob1_bronze_feb25.html)
+## 9. 铜组第一题：[Reflection](https://usaco.org/index.php?page=viewproblem2&cpid=1491&lang=zh)
 
 ### 9.1 题意与数据范围
 
@@ -1042,23 +1040,9 @@ int main() {
 }
 ```
 
-### 9.7 复杂度、部分解与易错点
+## 铜组第二题：[Making Mexes](https://usaco.org/index.php?page=viewproblem2&cpid=1492)
 
-初始化时间 O(N²)，每次更新 O(1)，总时间 O(N²+U)，空间 O(N²)。
-
-U 很小时可以每次重新计算所有组，时间 O((U+1)N²)。全解是在这一暴力基础上，只重算受影响的贡献。
-
-易错点：使用 0-based 时镜像是 N−1−r；每组只计一次；最初也要输出答案，总共 U+1 行；同一个位置可以连续翻转多次；两种颜色各两格时贡献为 2。
-
-课堂提问：如果一次更新影响的不是一格而是两个格子，最多需要重算几个对称组？
-
----
-
-## 10. 铜组第二题：Making Mexes
-
-[题目](https://usaco.org/index.php?page=viewproblem2&cpid=1492) · [官方解析](https://usaco.org/current/data/sol_prob2_bronze_feb25.html)
-
-### 10.1 题意与 mex 的定义
+### 题意与 mex 的定义
 
 给定 N 个整数，0≤a[i]≤N，N≤2×10^5。一次可以将任意一个元素改成任意非负整数。
 
@@ -1066,264 +1050,169 @@ mex 是数组中没有出现的最小非负整数。例如 [0,0,2] 的 mex 为 1
 
 对每个目标值 i=0,1,…,N，分别求让 mex 等于 i 的最少修改次数。各个目标独立考虑，不是累计修改数组。
 
-### 10.2 写出两个必要条件
-
-mex=i，当且仅当：
-
-1. 0 到 i−1 每个数都至少出现一次。
-2. i 一次都不能出现。
-
-令 frequency[i] 为 i 的出现次数，missing 为 [0,i) 中没出现的数的个数。
-
-至少要改掉 frequency[i] 个元素；也至少要修改 missing 次，才能补齐缺失数。
-
-关键：两种任务可以在同一次操作中完成。把一个 i 改成某个缺失数，就同时减少一个需要删除的 i 和一个缺失数。
-
-所以答案不是二者之和，而是：
-
-$$
-answer[i]=\max(frequency[i],missing).
-$$
-
-### 10.3 为什么总能达到这个下界
-
-优先把现有 i 改成缺失的小数，尽可能同时满足两个任务。
-
-若 i 还有剩余，全部改成大于 i 的数。若缺失数还有剩余，就用“大于 i 的元素”或“小于 i 但重复出现的多余副本”来补，保留每个已出现小数的一份即可。
-
-这样的可用元素一定足够：目标 i≤N，而最终只需为 0 到 i−1 各保留一个位置。
-
-### 10.4 从小到大维护缺失数
-
-枚举目标 i 时，missing 只统计严格小于 i 的数。因此应先输出答案，再判断 frequency[i] 是否为 0，并决定是否将 missing 加一。
-
-### 10.5 手推示例
-
-```text
-a = [2,2,2,0]
-```
-
-| 目标 mex | 需要补的小数 | missing | 目标值出现次数 | 最少操作 |
-| --- | --- | --- | --- | --- |
-| 0 | 无 | 0 | 1 | 1 |
-| 1 | 无 | 0 | 0 | 0 |
-| 2 | 1 | 1 | 3 | 3 |
-| 3 | 1 | 1 | 0 | 1 |
-| 4 | 1、3 | 2 | 0 | 2 |
-
-目标 2 时，三个 2 都必须改掉，其中一个可以改成 1。补缺失值不需要再额外加一次。
-
-### 10.6 完整 C++17 代码
+### 完整 C++17 代码
 
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
+int a[200000+5];
+int cnt[200000+5];
+int not_have[200000+5];
 
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int n; cin >> n;
-    vector<int> frequency(n + 1, 0);
-    for (int i = 0; i < n; ++i) {
-        int x; cin >> x;
-        ++frequency[x];
+int main(){
+    ios_base::sync_with_stdio(0);
+    cin.tie(0);
+
+    int n;
+    cin>>n;
+    for(int i=0;i<n;i++){
+        cin>>a[i];
+        cnt[a[i]]++;
     }
-    int missing = 0; // [0, target) 中未出现的数的个数。
-    for (int target = 0; target <= n; ++target) {
-        cout << max(frequency[target], missing) << '\n';
-        if (frequency[target] == 0) ++missing;
+    //所有的数是否存在扫一遍cnt数组就知道
+    int sum=0;
+    for(int i=0;i<=n;i++){
+        if(cnt[i]==0) sum+=1;
+        not_have[i]=sum;
     }
+    cout<<cnt[0]<<endl;
+    for(int j=1;j<=n;j++){
+        int ans=max(cnt[j],not_have[j-1]);//表示j前面未出现多少个数，最多j个
+        cout<<ans<<endl;
+    }
+    return 0;
 }
 ```
 
-### 10.7 复杂度、部分解与易错点
-
-时间 O(N)，空间 O(N)。N≤1000 时，每个目标重新检查一遍小数是否出现也能得到 O(N²) 的部分解；全解把缺失数累计起来。
-
-易错点：输出范围包含 N，因此有 N+1 行；frequency[i] 统计出现次数，missing 统计缺失数值的种类数；不能修改频次数组后继续计算下一个目标；missing 的更新顺序不能提前。
-
-课堂提问：什么时候“完成任务 A 的操作数”和“完成任务 B 的操作数”应该取最大值，什么时候必须相加？这里为什么能够重合？
-
----
-
-## 11. 铜组第三题：Printing Sequences
-
-[题目](https://usaco.org/index.php?page=viewproblem2&cpid=1493) · [官方解析](https://usaco.org/current/data/sol_prob3_bronze_feb25.html)
-
-### 11.1 题意与最容易误读的地方
-
-程序可以使用 PRINT c 输出一个数，使用 REP o ... END 把里面的程序重复 o 次。可以嵌套循环。
-
-给定长度 N≤100 的序列，判断能否用不超过 K≤3 条 PRINT 语句写出输出该序列的程序。测试组数≤100，序列元素属于 [1,K]。
-
-限制的是源代码里的 PRINT 语句数，不是程序执行时输出的数的个数。REP 的数量没有限制。例如：
-
-```text
-REP 100
-    PRINT 1
-END
-```
-
-使用一条 PRINT 语句，却输出 100 个 1。
-
-### 11.2 一条 PRINT 可以表示什么
-
-只能输出一段相同数字，比如 [2,2,2,2]。不论嵌套多少层循环，只有一条 PRINT 就只能输出同一个数。
-
-定义 onePrint(l,r)：区间内全部相同。代码使用左闭右开 [l,r)，并允许空区间消耗零条 PRINT。
-
-### 11.3 两条 PRINT 的结构
-
-至多两条 PRINT 的程序可以规范成：
-
-```text
-REP outer
-    REP countX
-        PRINT x
-    END
-    REP countY
-        PRINT y
-    END
-END
-```
-
-如果全部相同，一条就够。否则先把相邻同值元素压成“数值、长度”的块：
-
-```text
-[1,1,2,2,2,1,1,2,2,2]
-→ [(1,2),(2,3),(1,2),(2,3)]
-```
-
-需要满足：块数为偶数，而且第 i 块与第 i+2 块的数值和长度完全一致。块数不超过 2 的情形也自然可行。
-
-注意不能只比较压缩后的数值；连续长度不同，两个重复单元也不同。
-
-### 11.4 三条 PRINT：外层重复与内部拼接
-
-把包住整个程序的共同外层 REP 提出来，剩余程序若不是单条 PRINT，就能在两条顶层语句之间分开。
-
-总共至多三条 PRINT，左右两部分的 PRINT 数量必然可以分成：
-
-- 至多 1 条 + 至多 2 条。
-- 至多 2 条 + 至多 1 条。
-
-因此枚举一个重复单元长度 period，要求 period 整除 N，且整个序列由这个前缀重复构成。再枚举重复单元内部的切分点 cut，检查两边是否符合上面的结构。
-
-period=N 也必须枚举，表示整个程序没有共同外层重复。允许 cut=0 或 cut=period，则一条或两条 PRINT 就能完成的情况也被包含。
-
-### 11.5 手推示例
-
-```text
-序列：[3,3,1,2,2,1,2,2]
-K = 3
-```
-
-直接取 period=N，切分为：
-
-```text
-[3,3] + [1,2,2,1,2,2]
-```
-
-左边一条 PRINT 就够，右边由 [1,2,2] 重复两次，需要两条 PRINT：
-
-```text
-REP 2
-    PRINT 3
-END
-REP 2
-    PRINT 1
-    REP 2
-        PRINT 2
-    END
-END
-```
-
-一共三条 PRINT，答案 YES。
-
-再看 [1,1,2,1]、K=2：压缩后是 [(1,2),(2,1),(1,1)]，有三个不同相邻块，不能由两个块的完整重复形成，答案 NO。
-
-### 11.6 完整 C++17 代码
+## 铜组第三题：[Printing Sequences](https://usaco.org/index.php?page=viewproblem2&cpid=1493)
 
 
 ```cpp
 #include <bits/stdc++.h>
-using namespace std;
-
-// 区间采用左闭右开 [l,r)，允许空区间。
-bool onePrint(const vector<int> &a, int l, int r) {
-    for (int i = l + 1; i < r; ++i)
-        if (a[i] != a[l]) return false;
-    return true;
-}
-
-bool twoPrints(const vector<int> &a, int l, int r) {
-    vector<pair<int, int>> blocks; // (数值，连续长度)
-    for (int i = l; i < r; ++i) {
-        if (!blocks.empty() && blocks.back().first == a[i])
-            ++blocks.back().second;
-        else blocks.push_back({a[i], 1});
-    }
-    if (blocks.size() <= 2) return true;
-    if (blocks.size() % 2 == 1) return false;
-    for (int i = 2; i < (int)blocks.size(); ++i)
-        if (blocks[i] != blocks[i - 2]) return false;
-    return true;
-}
-
-bool possible(const vector<int> &a, int k) {
-    int n = (int)a.size();
-    if (k == 1) return onePrint(a, 0, n);
-    if (k == 2) return twoPrints(a, 0, n);
-    for (int period = 1; period <= n; ++period) {
-        if (n % period != 0) continue;
-        bool repeats = true;
-        for (int i = period; i < n; ++i) {
-            if (a[i] != a[i % period]) { repeats = false; break; }
+using namespace std; 
+ 
+void solve(){
+    int n, k;
+    cin >> n >> k;
+ 
+    vector<int> A(n);
+    for (int &i : A)
+        cin >> i;
+    
+    auto check1 = [&](int l, int r){
+        for (int i = l + 1; i <= r; i++)
+            if (A[i] != A[i - 1])
+                return false;
+        return true;
+    };
+    auto check2 = [&](int l, int r){
+        vector<pair<int, int>> blk;
+ 
+        for (int i = l; i <= r; i++){
+            if (blk.size() and A[i] == A[i - 1])
+                blk.back().second++;
+            else
+                blk.push_back({A[i], 1});
         }
-        if (!repeats) continue;
-        for (int cut = 0; cut <= period; ++cut) {
-            if (onePrint(a, 0, cut) && twoPrints(a, cut, period)) return true;
-            if (twoPrints(a, 0, cut) && onePrint(a, cut, period)) return true;
+        if (blk.size() <= 2 or blk.size() % 2 == 0){
+            for (int i = 0; i + 2 < blk.size(); i++)
+                if (blk[i] != blk[i + 2])
+                    return false;
+            return true;
         }
-    }
-    return false;
+        return false;
+    };
+    auto check3 = [&](int l, int r){
+        for (int blkLen = 1; blkLen <= r - l + 1; blkLen++){
+            if ((r - l + 1) % blkLen)
+                continue;
+ 
+            bool ok = true;
+ 
+            for (int i = l; i + blkLen <= r; i++)
+                ok &= (A[i] == A[i + blkLen]);
+            
+            if (!ok)
+                continue;
+            
+            // Check the prefix
+            for (int i = l; i < l + blkLen; i++)
+                if ((check1(l, i) and check2(i + 1, l + blkLen - 1)) or (check2(l, i) and check1(i + 1, l + blkLen - 1)))
+                    return true;
+        }
+        return false;
+    };
+ 
+    if (k == 1)
+        cout<<(check1(0, n - 1) ? "YES" : "NO")<<"\n";
+    else if (k == 2)
+        cout<<(check2(0, n - 1) ? "YES" : "NO")<<"\n";
+    else
+        cout<<(check3(0, n - 1) ? "YES" : "NO")<<"\n";
 }
-
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    int tests; cin >> tests;
-    while (tests--) {
-        int n, k; cin >> n >> k;
-        vector<int> a(n);
-        for (int &x : a) cin >> x;
-        cout << (possible(a, k) ? "YES" : "NO") << '\n';
-    }
+ 
+int main(){
+    ios_base::sync_with_stdio(0); cin.tie(0); 
+    int tc; 
+    cin >> tc;
+ 
+    while (tc--) 
+        solve();
 }
 ```
 
-### 11.7 复杂度与另一种思路：区间 DP
-
-对某个候选 period=p，检查所有切分点需要 O(p²)。只枚举 N 的因数，因此：
-
-$$
-\sum_{p\mid N}p^2
-=N^2\sum_{d\mid N}\frac1{d^2}
-\le N^2\sum_{d=1}^{\infty}\frac1{d^2}
-=O(N^2).
-$$
-
-检查周期的总开销也不超过 O(N²)。因此本实现每组时间 O(N²)，辅助空间 O(N)；K=1 或 2 时只需 O(N)。
-
-本题也可以用区间 DP，定义 dp[l][r] 为输出区间所需的最少 PRINT 数：
-
-1. 拼接：枚举分割点 k，转移 dp[l][k]+dp[k+1][r]。
-2. 重复：若 [l,r] 是其长度 p 的前缀重复若干次，可以使用 dp[l][l+p−1]。
-
-单个元素初值为 1，按长度从短到长计算。预处理相同位置起始的最长公共前缀后，能在 O(1) 判断一个候选周期，总体可写成 O(N³) 时间、O(N²) 空间的区间 DP。
-
-这与涂色区间 DP 不完全相同：这里重复的是一段程序的完整输出，不能仅凭两个端点相等就合并。
-
----
+```c++
+//sol2:区间DP
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+int main()
+{
+    int T;
+    cin>>T;
+    while(T--){
+        int N,K;
+        cin>>N>>K;
+        vector<vector<int>>dp(N+1,vector<int>(N+1,1));
+        vector<int>sequence(N+1);
+        for(int i=1;i<=N;i++){
+            cin>>sequence[i];
+        }
+        // REP可以无限，1≤K≤3，每个正整数都不超过 K
+        for(int len=2;len<=N;len++){
+            for(int left=1;left+len-1<=N;left++){
+                int right=left+len-1;
+                dp[left][right]=right-left+1;
+                //1.合并
+                for(int k=left;k<right;k++){
+                    int step=dp[left][k]+dp[k+1][right];
+                    dp[left][right]=min(dp[left][right],step);
+                }
+                //2.REP重复
+                for(int p=1;p<len;p++){
+                    if(len%p!=0) continue;
+                    //用lcp优化时：lcp[left][left+p] >= len-p
+                    if(equal(sequence.begin()+left,sequence.begin()+right-p+1,sequence.begin()+left+p)){
+                            dp[left][right]=min(dp[left][right],dp[left][left+p-1]);
+                    }
+                }
+            }
+        }
+        cout<<(dp[1][N]<=K?"YES":"NO")<<"\n";
+    }
+    return 0;
+}
+/* 可以用LCP最长公共前缀优化，lcp[i][j]=从位置i和j开始，连续相同的元素。
+vector<vector<int>> lcp(N+2, vector<int>(N+2, 0));
+for (int i = N; i >= 1; i--) {
+    for (int j = N; j >= 1; j--) {
+        if (sequence[i] == sequence[j]) {
+            lcp[i][j] = lcp[i+1][j+1] + 1;
+        }
+    }
+}
+*/
+```
 

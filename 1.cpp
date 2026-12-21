@@ -1,44 +1,24 @@
-//1.DFS+剪枝
 #include <bits/stdc++.h>
-using namespace std; 
-vector<string>mp;
-int ans;
-int n,k;
+using namespace std;
 
-void dfs(int x,int y,int direction,int cnt){
-    if(x>=n||y>=n||cnt>k) return;
-    if(x==n-1&&y==n-1){
-        ans++;
-        return;
+double p[1005][1005];
+
+int main() {
+    int T, K;
+    cin >> T >> K;
+    p[1][1] = 1;
+    for (int i = 2; i <= T; i++) {
+        for (int j = 1; j <= i; j++) {
+            p[i][j] = (p[i-1][j-1] + p[i-1][j]) / 2;
+        }
     }
-    if(cnt==k){
-        if(direction==0&&x!=n-1) return;
-        if(direction==1&&y!=n-1) return;
+    double dp = 0;
+    for (int k = 1; k <= K; k++) {
+        double next = 0;
+        for (int j = 1; j <= T; j++) {
+            next += p[T][j] * max(double(j), dp);
+        }
+        dp = next;
     }
-    if(mp[x][y]=='H') return;
-    //往下走
-    dfs(x+1,y,1,cnt+(direction==0));
-    //往右走
-    dfs(x,y+1,0,cnt+(direction==1));
-}
-
-void solve(){
-    dfs(0,0,-1,0);
-    cout<<ans<<endl;
-}
-
-int main(){
-    ios_base::sync_with_stdio(0);
-    cin.tie(0);
-
-    int T;
-    cin>>T;
-    while(T--){
-        ans=0;
-        cin>>n>>k;
-        mp.resize(n);
-        for(auto &x:mp) cin>>x;
-        solve();
-    }
-    return 0;
+    cout << fixed << setprecision(10) << dp << '\n';
 }
