@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -22,3 +23,22 @@ int main() {
     }
     cout << fixed << setprecision(10) << dp << '\n';
 }
+=======
+#include <iostream>
+#include <cstdlib>
+#include <map>
+using namespace std;
+
+int main() {
+    map<string, int> cnt;
+cnt["Bessie"]++;
+cnt["Elsie"]++;
+cnt["Bessie"]++;
+
+//cout << cnt["Bessie"]; // 2
+for (auto& [name, times] : cnt) {
+    cout << name << ' ' << times << '\n';
+}
+}
+//g++ -std=c++17 1.cpp
+>>>>>>> 53e4eae (update)

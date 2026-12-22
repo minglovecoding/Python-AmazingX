@@ -45,7 +45,7 @@ sort(v.begin(), v.end(), greater<int>()); // 5 4 3 2 1
 ### 对部分范围排序
 
 ```cpp
-int a[] = {9, 5, 2, 4, 8};
+int a[5] = {9, 5, 2, 4, 8};
 sort(a + 1, a + 4); // 排序下标 1、2、3：9 2 4 5 8
 ```
 
@@ -261,7 +261,7 @@ reverse(a, a + 4); // 4 3 2 1
 ```cpp
 int a[100];
 fill(a, a + 100, -1); // 所有元素设为 -1
-//memset(a,-1,sizeof(a))
+//memset(a,-1,sizeof(a))  //按字节赋值
 
 vector<int> v(100);
 fill(v.begin(), v.end(), 5); // 所有元素设为 5
@@ -367,7 +367,7 @@ do {
 
 ***
 
-另外整理 12 项常用语法和代码模板，重点包括枚举、模拟、频率统计和自定义排序。
+ 12 项常用语法和代码模板，重点包括枚举、模拟、频率统计和自定义排序。
 
 ### 📌1. long long：防止整数溢出
 
@@ -522,7 +522,7 @@ for (int i = 0; i < n; i++) {
 
 两种写法分别为 `O(n²)` 和 `O(n³)`，使用前需要结合数据规模判断运算量。如果元素的先后顺序会影响结果，这些模板可能需要调整。
 
-### 📌6. 布尔标记：bool
+### 📌6. *布尔标记：bool
 
 记录某个位置是否出现过，或某个条件是否成立。
 
@@ -665,7 +665,7 @@ cout << cnt["Bessie"]; // 2
 以下结构化绑定写法需要 C++17：
 
 ```cpp
-for (const auto& [name, times] : cnt) {
+for (auto& [name, times] : cnt) {
     cout << name << ' ' << times << '\n';
 }
 ```
@@ -677,8 +677,10 @@ for (const auto& [name, times] : cnt) {
 只判断键是否存在、无需创建键时，可以写：
 
 ```cpp
-if (cnt.find("Bessie") != cnt.end()) {
-    cout << "存在";
+auto it=cnt.find("Bessie");
+if(it!=cnt.end()){
+  cout<<it->first<<endl;
+  cout<<it->second<<endl;
 }
 ```
 
@@ -705,7 +707,8 @@ x /= 10;                 // 去掉非负整数的个位：123
 ### 循环移动
 
 ```cpp
-pos = (pos + 1) % n; // n > 0，假设 0 <= pos < n
+pos = (pos + 1) % n; // 向右走，n > 0，假设 0 <= pos < n
+pos = (pos-1+n) % n; // 向左走
 ```
 
 到最后一个位置后，下一个位置回到 0。
@@ -750,7 +753,7 @@ for (int i = 0; i < n; i++) {
 计算下标区间 `[l, r]` 的总和，其中 `0 <= l <= r < n`：
 
 ```cpp
-int l = 1, r = 3;
+int l = 1, r = 3;  //0-index
 long long sum = prefix[r + 1] - prefix[l]; // 4 + 1 + 5 = 10
 ```
 

@@ -360,7 +360,7 @@ cout << cnt["Bessie"]; // 2
 ### 9.2 遍历、查找、删除
 
 ```cpp
-for (const auto& p : scores) {
+for (auto& p : scores) {
     cout << p.first << ' ' << p.second << '\n';
 }
 
@@ -468,31 +468,6 @@ s.clear();          // 空字符串
 
 erase 和 replace 的第二个参数是处理的字符数量，不是结束下标。操作后后续下标可能变化；反复中间插入、删除可能带来较高的总开销。
 
-### 11.4 按字符集合查找（查阅）
-
-```cpp
-string s = "Hello";
-cout << s.find_first_of("aeiou");     // 1
-cout << s.find_last_of("aeiou");      // 4
-cout << s.find_first_not_of("aeiou"); // 0
-cout << s.find_last_not_of("aeiou");  // 3
-```
-
-of 表示匹配集合中的任意字符，不是匹配整个子串；not_of 表示找不属于集合的字符。找不到时同样返回 npos。
-
-### 11.5 compare、c_str、data（选学）
-
-```cpp
-string s = "abc";
-int result = s.compare("abd"); // 小于 0，不保证恰好是 -1
-const char* p = s.c_str();
-const char* q = s.data();
-```
-
-compare 返回负数、0、正数分别表示小于、相等、大于。c_str 提供以空字符结尾的字符数组视图；C++17 的 data 也提供字符数据访问，非 const string 的 data 可返回 char*。字符串修改后，先前取得的指针可能失效。
-
-铜组基础阶段优先掌握前 3 小节，其余接口按需查阅。
-
 ### 12. utility：pair、swap 与 move
 
 ### 12.1 pair 与 tuple
@@ -502,8 +477,6 @@ pair<int, string> p = {1, "hello"};
 cout << p.first << ' ' << p.second;
 //vector<pair<int,int>>cows;
 //cow.push_back({x,y});
-
-
 auto q = make_pair(1, string("hello")); // pair<int, string>
 ```
 
@@ -516,7 +489,7 @@ vector<tuple<int,int,int>>cows={{1,2,3},{2,3,4},{3,4,5}};
     for(auto [x,y,z]:cows){
         cout<<x<<y<<z<<endl;
     }
-    get<0>(cows[0])=2;
+    get<1>(cows[0])=2;
 ```
 
 ### 12.2 swap
@@ -526,19 +499,7 @@ int a = 5, b = 10;
 swap(a, b); // a = 10，b = 5
 ```
 
-### 12.3 move（选学）
-
-```cpp
-vector<int> v1 = {1, 2, 3};
-vector<int> v2 = std::move(v1);
-cout << v2.size(); // 3
-```
-
-move 本身不搬运数据，而是将表达式转换为可供移动操作使用的形式。这里用于调用 vector 的移动构造函数。
-
-不要把“移动后源对象一定为空”当作一般规则。移动后的对象通常仍有效，但状态未指定；若还需原来的内容，应正常复制。forward 用于完美转发，铜组阶段知道名称即可。
-
-### 13. lower_bound 与 upper_bound
+### 13. *lower_bound 与 upper_bound
 
 需要 `<algorithm>`。函数名为 **lower_bound**，不是 low_bound。以下默认比较方式的示例要求范围已按升序排列。
 
