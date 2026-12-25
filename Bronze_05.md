@@ -446,11 +446,51 @@ int main(){
         S[i] = temp;
         updRange(i, 1);
     }
-    
     cout << ans.size() << "\n";
- 
     for (auto s : ans)
         cout << s << "\n";
+}
+```
+
+### [**Anagram**](https://ac.nowcoder.com/acm/contest/123/A)
+
+题意：给定两个长度相同、仅包含大写英文字母的字符串 `a` 和 `b`。每次操作可以将 `a` 中任意一个字符向后移动一位，例如 `A → B`、`B → C`、`Z → A`。
+
+要求通过最少的操作，使 `a` 变成 `b` 的任意一种排列。
+
+```
+输入：ABCA BACA
+输出：0
+
+输入：AZ BA
+输出：2
+```
+
+```c++
+//贪心+双指针
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string a, b;
+    while (cin >> a >> b) {
+        sort(a.begin(), a.end());
+        sort(b.begin(), b.end());
+        int n = a.size();
+        int l = 0, r = n - 1;
+        int ans = 0;
+        for (int i = 0; i < n; i++) {
+            if (a[l] <= b[i]) {
+                ans += b[i] - a[l];
+                l++;
+            } else {
+                ans += 26 + b[i] - a[r];
+                r--;
+            }
+        }
+        cout << ans << '\n';
+    }
+    return 0;
 }
 ```
 

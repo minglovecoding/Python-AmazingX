@@ -1,69 +1,104 @@
-## USACO 铜组：结构体与模拟
+## 📚铜组专题：结构体与模拟
 
 ### 一、什么是 `struct`？
 
-`struct`（结构体）是一种**自定义数据类型**，可以把多个相关的数据组合成一个整体。
+`struct`（结构体）是一种自定义数据类型，可以把多个相关的数据组合成一个整体。
 
-例如，一个人的姓名、年龄、成绩属于同一个对象：
+在 C++ 中，`struct` 不仅可以存储变量，还可以定义函数、构造函数、运算符重载等。它和 `class` 的功能基本相同，不同点在于class会封装数据。
 
-```cpp
-struct Person {
+### **1. 成员变量**
+
+用于存储不同类型的数据。
+
+```c++
+struct Student {
     string name;
-    int age = 0;
-    double score = 0;
-}; // 注意分号
-```
-
-它定义的是一种名为 `Person` 的类型，**还没有创建某个具体的人**。
-
-### ✔️ 定义类型与创建变量
-
-```cpp
-Person p1;
-p1.name = "Alice";
-p1.age = 18;
-p1.score = 95.5;
-
-cout << p1.name << ' ' << p1.age << ' ' << p1.score << '\n';
-```
-
-使用 `.` 访问成员，读作“对象的某个属性”。
-
-| 表达式 | 含义 |
-|---|---|
-| `Person` | 类型名 |
-| `p1` | 该类型的一个变量 |
-| `p1.name` | `p1` 的姓名 |
-| `p1.age` | `p1` 的年龄 |
-
-### ✔️ 花括号初始化
-
-```cpp
-Person p2{"Bob", 20, 88.0};
-```
-
-值按照成员的**声明顺序**依次对应：`name`、`age`、`score`。
-
-```cpp
-Person p3{};  // name 为空字符串；age、score 使用上面声明的默认值 0
-```
-
-### ❗ 局部变量不一定自动为零
-
-如果成员没有默认值：
-
-```cpp
-struct Point {
-    int x;
-    int y;
+    int age;
+    double score;
 };
-
-Point a;         // 局部变量：x、y 未初始化，不要直接读取
-Point b{};       // x、y 都为 0
-Point c{2, 5};   // x 为 2，y 为 5
 ```
 
-养成初始化习惯，不依赖“这次运行恰好是零”。
+使用：
+
+```c++
+Student s = {"Tom", 18, 95.5};
+cout << s.name;
+```
+
+### **2. 成员变量的默认值**
+
+```c++
+struct Student {
+    string name = "Unknown";
+    int age = 18;
+    double score = 0;
+};
+```
+
+### **3. 成员函数**
+
+可以在结构体内部定义函数，并直接访问成员变量。
+
+```c++
+struct Rectangle {
+    int w, h;
+
+    int area() {
+        return w * h;
+    }
+};
+```
+
+使用：
+
+```
+Rectangle r = {3, 5};
+cout << r.area();  // 15
+```
+
+### **4. 构造函数**
+
+用于初始化结构体对象。
+
+```c++
+struct Point {
+    int x, y;
+
+    Point(int a, int b) {
+        x = a;
+        y = b;
+    }
+};
+```
+
+使用：
+
+```
+Point p(3, 5);
+```
+
+也可以使用初始化列表：
+
+```
+Point(int a, int b) : x(a), y(b) {}
+```
+
+### **5. 运算符重载**
+
+算法竞赛中经常用于自定义排序规则。
+
+```c++
+struct Student {
+    string name;
+    int score;
+
+    bool operator<(const Student& other) const {
+        return score > other.score;
+    }
+};
+```
+
+这样直接使用 `sort()`，就可以按照成绩从大到小排序。
 
 ### 完整示例
 

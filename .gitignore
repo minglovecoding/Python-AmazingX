@@ -34,4 +34,4 @@ __pycache__/
 #输入数据
 *.txt
 
-1.cpp
+/1.cpp

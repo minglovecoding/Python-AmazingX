@@ -1089,6 +1089,7 @@ int main(){
 
 
 ```cpp
+//sol1:分类判断+构造
 #include <bits/stdc++.h>
 using namespace std; 
  
