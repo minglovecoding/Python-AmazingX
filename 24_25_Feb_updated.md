@@ -995,8 +995,6 @@ $$
 
 如果把唯一的 '.' 翻成 '#'，count 从 3 变成 4，贡献从 1 变成 0，总答案减一。若再把一个 '#' 翻成 '.'，贡献又回到 1。
 
-### 9.6 完整 C++17 代码
-
 
 ```cpp
 #include <bits/stdc++.h>
@@ -1005,10 +1003,12 @@ using namespace std;
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+    //输入存数据
     int n, updates;
     cin >> n >> updates;
     vector<string> grid(n);
     for (string &row : grid) cin >> row;
+  
     int half = n / 2;
     vector<vector<int>> painted(half, vector<int>(half, 0));
     for (int r = 0; r < n; ++r) {
@@ -1017,12 +1017,15 @@ int main() {
             painted[x][y] += grid[r][c] == '#';
         }
     }
+  
     auto contribution = [](int count) { return min(count, 4 - count); };
+  
     int answer = 0;
     for (int r = 0; r < half; ++r)
         for (int c = 0; c < half; ++c)
             answer += contribution(painted[r][c]);
     cout << answer << '\n';
+  
     while (updates--) {
         int r, c; cin >> r >> c; --r; --c;
         int x = min(r, n - 1 - r), y = min(c, n - 1 - c);
@@ -1050,10 +1053,11 @@ mex 是数组中没有出现的最小非负整数。例如 [0,0,2] 的 mex 为 1
 
 对每个目标值 i=0,1,…,N，分别求让 mex 等于 i 的最少修改次数。各个目标独立考虑，不是累计修改数组。
 
-### 完整 C++17 代码
-
 
 ```cpp
+//1.记录不同mex值的删除数与补数
+//2.mex的操作数即是max(删除数，补数)，mex=0时，只需要记录删除数
+//3.删除数用频率数组扫一遍，补数用变量记录并赋值。
 #include <bits/stdc++.h>
 using namespace std;
 int a[200000+5];
@@ -1066,19 +1070,23 @@ int main(){
 
     int n;
     cin>>n;
+    //记录元素出现个数
     for(int i=0;i<n;i++){
         cin>>a[i];
         cnt[a[i]]++;
     }
-    //所有的数是否存在扫一遍cnt数组就知道
-    int sum=0;
-    for(int i=0;i<=n;i++){
-        if(cnt[i]==0) sum+=1;
-        not_have[i]=sum;
-    }
     cout<<cnt[0]<<endl;
+    //所有的数是否存在扫一遍cnt数组就知道
+    //记录补数
+    int sum=0;
+    for(int i=1;i<=n;i++){
+        if(cnt[i-1]==0) sum+=1;
+        not_have[i]=sum;  //mex=i+1
+    }
+    
+    //比较修改数与补数
     for(int j=1;j<=n;j++){
-        int ans=max(cnt[j],not_have[j-1]);//表示j前面未出现多少个数，最多j个
+        int ans=max(cnt[j],not_have[j]);//表示j前面未出现多少个数，最多j个
         cout<<ans<<endl;
     }
     return 0;
