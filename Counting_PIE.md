@@ -367,9 +367,11 @@ long long answer = 15 * ((n - 1) / 8) + offset[(n - 1) % 8];
 ***
 
 
-## 容斥：从两个集合推广到多个集合
+## 📚容斥：从两个集合推广到多个集合
 
 **容斥原理，就是通过“先加、再减去重复部分”，做到不重不漏地计数**。
+
+<img src="./images/PIE.png" alt="PIE" style="zoom: 33%;" />
 
 例如，一个班里：
 
@@ -389,7 +391,6 @@ $$
 
 ### 三个集合
 
-<img src="./images/PIE.png" alt="PIE" style="zoom: 33%;" />
 $$
 |A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|.
 $$
@@ -714,75 +715,99 @@ int main() {
 
 ## 金组真题：Cowpatibility，子集频次容斥
 
-**题目：** [2018 December Gold — Cowpatibility](https://usaco.org/index.php?page=viewproblem2&cpid=862)
+题目： [2018 December Gold — Cowpatibility](https://usaco.org/index.php?page=viewproblem2&cpid=862)
+
+> **不兼容对数等于总牛对数减去兼容对数，统计兼容对数时，先统计至少有一种共同口味的牛对，再用容斥原理避免重复口味牛。**
 
 N 头牛，每头牛喜欢 5 种不同口味。若两头牛至少有一种共同口味，则兼容。求不兼容的无序奶牛对数，N≤50000。
 
-### 1. 正难则反
-
-$$
-\boxed{\text{不兼容对数}=\binom N2-\text{兼容对数}}.
-$$
-
-直接枚举每对牛，需要 O(N^2) 次比较。改为按共同口味计数：某口味有 c 头牛喜欢，就产生 C(c,2) 对。
-
-但一对牛可能同时共有多个口味，单独累加会重复，必须容斥。
-
-### 2. 事件的全集是什么？
-
-本题全集是“无序的两头不同奶牛组成的对”。对每种口味 f，事件 A_f 表示这一对牛都喜欢 f。
-
-对口味子集 S，设 `frequency[S]` 为喜欢 S 中**所有口味**的牛数。它们任取两头，都属于对应事件交集，所以该项为：
-
-$$
-\binom{frequency[S]}2.
-$$
-
-因此：
-
-$$
-\text{兼容对数}=\sum_{S\ne\varnothing}(-1)^{|S|+1}\binom{frequency[S]}2.
-$$
-
-只要求包含 S，不是“恰好只喜欢 S”。每头牛当然还喜欢它剩下的口味。
-
-### 3. 口味 ID 到 10^6，怎么枚举子集？
-
-不枚举全部口味的所有子集。每头牛只喜欢 5 种口味，它能贡献的非空子集只有：
-
-$$
-2^5-1=31.
-$$
-
-只生成这些真实出现的子集，用 map 统计。任何可能对答案有贡献的特征子集，都至少被某头牛列出；没有牛包含的子集，频次为 0，可以忽略。
-
-### 4. 为什么一对牛最终只计一次？
-
-假设它们有 k 种共同口味：
-
-$$
-\binom k1-\binom k2+\binom k3-\cdots+(-1)^{k+1}\binom kk=1\quad(k\ge1).
-$$
-
-没有共同口味时 k=0，不会出现在任何非空交集项中，贡献 0。
-
-例如共有 3 种口味，会被计算 `3-3+1=1` 次。这就是容斥消除重复的原因。
-
-### 5. 如何统一子集的表示？
-
-每头牛的 5 种口味先排序。对子集，把选中的口味按升序放到长度为 5 的数组前面，剩下用 0 填充。
-
-例如口味集合 `{7,2}` 表示成 `[2,7,0,0,0]`。原题口味 ID 都是正整数，所以 0 可以安全作为填充标记。
-
-```cpp
-map<array<int, 5>, int> frequency;
+```
+牛 A：1 2 3 4 5
+牛 B：1 2 6 7 8
+牛 C：10 11 12 13 14
 ```
 
-键是规范化后的口味子集，值是包含这个子集的牛数。map 按数组逐项比较；它不要求手写新的比较函数。
+A、B 兼容；A、C 和 B、C 不兼容，所以答案为 2。
+
+### 2. 为什么需要容斥？
+
+总牛对数是：
+$$
+\binom N2=\frac{N(N-1)}2.
+$$
+考虑统计兼容的牛对：如果口味 1 被 \(c\) 头牛喜欢，那么这些牛之间有：
+
+$$
+\binom c2 
+$$
+
+对共享口味 1。
+
+但直接累加每种口味的贡献会重复。例如上面的 A、B：
+
+- 统计口味 1 时算了一次。
+- 统计口味 2 时又算了一次。
+
+因此需要容斥：
+
+$$
+\text{兼容牛对数} = \sum_{\lvert S\rvert=1}\binom{cnt[S]}2 -\sum_{\lvert S\rvert=2}\binom{cnt[S]}2 +\cdots+ \sum_{\lvert S\rvert=5}\binom{cnt[S]}2. 
+$$
+这里：
+
+> `cnt[S]` 表示：喜欢集合 `S` 中所有口味的奶牛数量，可以还喜欢其他口味。
+
+例如，`cnt[{1,2}]` 表示同时喜欢口味 1、2 的奶牛数。
+
+### 3. 口味那么多，怎样枚举子集？
+
+不用枚举所有口味的组合，**只枚举每头牛自己的 5 种口味的非空子集**。
+
+每头牛只有：
+
+$$
+2^5-1=31 
+$$
+
+个非空子集。用 `map` 统计每种子集出现了多少次。
+
+先将每头牛的口味排序，保证：
+
+```
+{1,2} 和 {2,1}
+```
+
+统一存成 `{1,2}`。
+
+位掩码枚举方式：
+
+```c++
+for (int mask = 1; mask < 32; mask++)
+```
+
+其中第 `i` 位为 1，就选择第 `i` 种口味。
+
+### 4. 为什么最终每对兼容奶牛只算一次？
+
+假设两头牛恰好有 3 种共同口味，那么它们的总贡献为：
+
+$$
+\binom31-\binom32+\binom33=3-3+1=1. 
+$$
+
+一般地，有 k>=1 种共同口味时：
+
+$$
+\binom k1-\binom k2+\cdots+(-1)^{k+1}\binom kk=1. 
+$$
+
+所以容斥后，每对兼容奶牛恰好计算一次。
+
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
+
 using ll = long long;
 
 int main() {
@@ -791,51 +816,56 @@ int main() {
     //freopen("cowpatibility.in","r",stdin);
     //freopen("cowpatibility.out","w",stdout);
 
-    int n;
-    cin >> n;
-    map<array<int, 5>, int> frequency;
-    for (int i = 0; i < n; i++) {
-        array<int, 5> flavor;
-        for (int &x : flavor) cin >> x;
+    int N;
+    cin >> N;
+
+    // frequency[S]：喜欢 S 中所有口味的奶牛数量
+    map<vector<int>, int> frequency;
+
+    for (int cow = 0; cow < N; cow++) {
+        vector<int> flavor(5);
+        for (int i = 0; i < 5; i++) {
+            cin >> flavor[i];
+        }
+
+        // 统一子集中口味的排列顺序
         sort(flavor.begin(), flavor.end());
+
+        // 枚举当前奶牛的 31 个非空口味子集
         for (int mask = 1; mask < (1 << 5); mask++) {
-            array<int, 5> key{};
-            int used = 0;
-            for (int j = 0; j < 5; j++) {
-                if (mask & (1 << j)) key[used++] = flavor[j];
+            vector<int> subset;
+
+            for (int i = 0; i < 5; i++) {
+                if (mask & (1 << i)) {
+                    subset.push_back(flavor[i]);
+                }
             }
-            frequency[key]++;
+
+            frequency[subset]++;
         }
     }
-    ll answer = 1LL * n * (n - 1) / 2;
-    for (const auto &[key, count] : frequency) {
-        int size = 0;
-        for (int x : key) {
-            if (x != 0) size++;
-        }
+
+    // 先计入所有无序牛对
+    ll answer = 1LL * N * (N - 1) / 2;
+
+    for (const auto& [subset, count] : frequency) {
         ll pairs = 1LL * count * (count - 1) / 2;
-        // 兼容对数是奇数大小子集加、偶数大小子集减。
-        // 答案要减去兼容对数，因此这里的符号相反。
-        if (size % 2 == 1) answer -= pairs;
-        else answer += pairs;
+
+        // 答案 = 总牛对数 - 兼容牛对数
+        if (subset.size() % 2 == 1) {
+            answer -= pairs;
+        } else {
+            answer += pairs;
+        }
     }
+
     cout << answer << '\n';
+    return 0;
 }
+//设不同子集的数量为 D，则 D<=31N。由于子集长度最多为 5，时间复杂度为 **O(31Nlog(31N))**，空间复杂度为 **O(31N)**。
 ```
 
-设 D 为出现的不同非空口味子集数，`D<=31N`。使用本课 map 写法，时间 O(31N log D)，每次比较最多 5 个整数，空间 O(D)。不要把 map 插入当成 O(1)；使用散列表时才讨论平均常数查询，而且需要正确的键与哈希。
-
-原题不要求取模，答案使用 `long long`。程序从总对数开始，直接减去兼容对数，因此它的符号是“奇数大小子集减、偶数大小子集加”。
-
-| 对比项 | Four-tuples | Cowpatibility |
-| --- | --- | --- |
-| 一个方案 | 四个带位置的整数 | 一对无序奶牛 |
-| 事件 | 相邻变量相等 | 两头牛共同喜欢某口味 |
-| 交集数量 | 等式分组后，各组区间交集长度相乘 | 共同包含特征子集的牛数取 C(cnt,2) |
-| 控制枚举规模 | 只有 4 个坏事件 | 每头牛只有 5 个特征，只生成 31 个非空子集 |
-| 最后目标 | 所有坏事件都不发生 | 所有“共同口味”事件都不发生 |
-
-它们的共同主线都是：找到容易计算交集的事件，再修正重复；交集如何计算，要由具体题意决定。
+与 Four-tuples 的联系：两题都是先明确事件，再计算事件交集；这里的交集体现为“同时喜欢指定的几种口味”。
 
 - 2022 US Open Gold - [Pair Programming](https://usaco.org/index.php?page=viewproblem2&cpid=1234)
 
